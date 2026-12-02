@@ -1,0 +1,8 @@
+<div class="pill-wrap">
+  <nav class="pill" [class.stuck]="stuck()" aria-label="On this page">
+    <span class="thumb" aria-hidden="true" [style.width.px]="thumbWidth()" [style.transform]="'translateX(' + thumbLeft() + 'px)'"></span>
+    @for (s of sections(); track s.id) {
+      <a [href]="'#' + s.id" [attr.data-sec]="s.id" [attr.aria-current]="active() === s.id ? 'true' : null" (click)="go(s.id, $event)">{{ s.label }}</a>
+    }
+  </nav>
+</div>

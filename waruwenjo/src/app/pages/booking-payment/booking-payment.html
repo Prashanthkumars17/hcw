@@ -1,0 +1,192 @@
+<div class="min-h-screen bg-[#FAF9F6]">
+  <!-- Page Header -->
+  <header class="bg-[#FFFFFF] border-b border-[#E8EFF2]">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+      <div class="flex items-center gap-4">
+        <button
+          type="button"
+          (click)="goBack()"
+          class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#F3F8FB] text-[#123B56] border border-[#D9E5EA] hover:bg-[#EAF4F9] hover:border-[#3978A8] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+          aria-label="Back to details"
+        >
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        </button>
+        <div>
+          <p class="text-xs font-bold text-[#3978A8] tracking-widest uppercase mb-1">Book a Consultation</p>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#123B56] tracking-tight leading-[1.15]">
+            Payment
+          </h1>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+    <!-- Error State -->
+    @if (!hasPaymentInfo) {
+      <div class="bg-[#FFFFFF] rounded-2xl border border-[#E8EFF2] p-8 sm:p-12 text-center">
+        <span class="material-symbols-outlined text-[48px] text-[#C62828] block mb-3">error_outline</span>
+        <h2 class="font-display text-xl font-bold text-[#163A50] mb-2">{{ errorMessage }}</h2>
+        <p class="text-[#526675] mb-6 max-w-md mx-auto">
+          Please go back and complete the previous step.
+        </p>
+        <button
+          type="button"
+          (click)="goBack()"
+          class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#123B56] hover:bg-[#0B2D42] text-[#FFFFFF] text-sm font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+        >
+          <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+          Go Back
+        </button>
+      </div>
+    }
+
+    <!-- Payment Page -->
+    @if (hasPaymentInfo) {
+      <div class="bg-[#FFFFFF] rounded-2xl border border-[#E8EFF2] p-6 sm:p-8 max-w-2xl mx-auto">
+        <!-- Consultation Summary -->
+        <div class="mb-8">
+          <h2 class="font-display text-lg font-bold text-[#163A50] mb-4 pb-3 border-b border-[#E8EFF2]">Consultation Summary</h2>
+          <dl class="space-y-4">
+<div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#EAF4F9] flex items-center justify-center flex-shrink-0">
+                  <span class="font-display font-bold text-[#246F68]">{{ getInitials(paymentInfo.doctorName) }}</span>
+                </div>
+                <div>
+                  <dt class="text-xs font-bold text-[#3978A8] tracking-widest uppercase mb-0.5">Doctor</dt>
+                  <dd class="font-display text-base font-semibold text-[#123B56]">{{ paymentInfo.doctorName }}</dd>
+                </div>
+              </div>
+
+              <div>
+                <dt class="text-xs font-bold text-[#3978A8] tracking-widest uppercase mb-0.5">Speciality</dt>
+                <dd class="text-[#163A50]">{{ paymentInfo.speciality }}</dd>
+              </div>
+
+              <div class="pt-3 border-t border-[#E8EFF2]">
+                <dt class="text-xs font-bold text-[#3978A8] tracking-widest uppercase mb-0.5">Date</dt>
+                <dd class="text-[#163A50]">{{ formatDateLabel(paymentInfo.date) }}</dd>
+              </div>
+
+              <div>
+                <dt class="text-xs font-bold text-[#3978A8] tracking-widest uppercase mb-0.5">Time</dt>
+                <dd class="text-[#163A50]">
+                  {{ formatTimeLabel(paymentInfo.startTime) }} – {{ formatTimeLabel(paymentInfo.endTime) }}
+                  @if (paymentInfo.timeZone) {
+                    <span class="text-sm text-[#718391] ml-2" data-testid="appointment-timezone">{{ paymentInfo.timeZone }}</span>
+                  }
+                  <span class="text-sm text-[#718391] ml-2">({{ paymentInfo.duration }} min)</span>
+                </dd>
+              </div>
+            </dl>
+        </div>
+
+        <!-- Patient Details -->
+        <div class="mb-8">
+          <h2 class="font-display text-lg font-bold text-[#163A50] mb-4 pb-3 border-b border-[#E8EFF2]">Patient Details</h2>
+          <dl class="space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#EAF4F9] flex items-center justify-center flex-shrink-0">
+                <span class="font-display font-bold text-[#246F68]">{{ getInitials(paymentInfo.firstName + ' ' + paymentInfo.lastName) }}</span>
+              </div>
+              <div>
+                <dt class="text-xs font-bold text-[#3978A8] tracking-widest uppercase mb-0.5">Name</dt>
+                <dd class="font-display text-base font-semibold text-[#123B56]">{{ paymentInfo.firstName }} {{ paymentInfo.lastName }}</dd>
+              </div>
+            </div>
+            <div>
+              <dt class="text-xs font-bold text-[#3978A8] tracking-widest uppercase mb-0.5">Email</dt>
+              <dd class="text-[#163A50]">{{ paymentInfo.email }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-bold text-[#3978A8] tracking-widest uppercase mb-0.5">Phone</dt>
+              <dd class="text-[#163A50]">{{ paymentInfo.phone }}</dd>
+            </div>
+          </dl>
+        </div>
+
+      @if (isGuest) {
+        <div class="mb-6 flex items-start gap-3 rounded-xl border border-[#D9E5EA] bg-[#F3F8FB] p-4">
+          <span class="material-symbols-outlined text-[20px] text-[#3978A8] flex-shrink-0 mt-0.5">person_outline</span>
+          <div>
+            <p class="text-sm font-bold text-[#163A50] mb-1">Booking as a guest</p>
+            <p class="text-sm text-[#526675]">
+              No account is needed. When you send this request we book this time for you
+              with the details you gave, and you will be contacted about the outcome.
+            </p>
+          </div>
+        </div>
+      }
+
+        <!-- Payment Placeholder -->
+        <div class="bg-[#F3F8FB] border border-[#D9E5EA] rounded-xl p-6 mb-8">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-[#EAF4F9] flex items-center justify-center flex-shrink-0">
+              <span class="material-symbols-outlined text-2xl text-[#3978A8]">payment</span>
+            </div>
+            <div>
+              <h3 class="font-display text-base font-bold text-[#163A50] mb-1">Payment Processing</h3>
+              <p class="text-sm text-[#526675]">
+                No payment is taken at this step, and none is required to send your booking request.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Account Status -->
+        @if (isAuthenticated) {
+          <div class="flex items-center gap-3 mb-6 rounded-xl border border-[#B7DDD5] bg-[#F0FAF7] p-4">
+            <div class="w-10 h-10 rounded-xl bg-[#FFFFFF] flex items-center justify-center flex-shrink-0">
+              <span class="material-symbols-outlined text-[20px] text-[#246F68]">check_circle</span>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-[#3978A8] tracking-widest uppercase mb-0.5">Account</p>
+              <p class="font-display text-base font-semibold text-[#123B56]">
+                Signed in{{ hasSignedInName ? ' as ' + signedInName : '' }}
+              </p>
+            </div>
+          </div>
+        }
+
+        <!-- Submission Feedback -->
+        @if (submissionError) {
+          <div class="mb-6 flex items-start gap-3 rounded-xl border border-[#F0C9C9] bg-[#FDF3F3] p-4" role="alert">
+            <span class="material-symbols-outlined text-[20px] text-[#C62828] flex-shrink-0 mt-0.5">error_outline</span>
+            <div>
+              <p class="text-sm font-bold text-[#C62828] mb-1">We could not send your booking request</p>
+              <p class="text-sm text-[#C62828]">{{ submissionError }}</p>
+            </div>
+          </div>
+        }
+
+        <!-- Confirm Button -->
+        <button
+          type="button"
+          (click)="onConfirmClick()"
+          [disabled]="isSubmitting"
+          class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-display font-bold text-base transition-colors bg-[#123B56] hover:bg-[#0B2D42] text-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          @if (isSubmitting) {
+            <span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>
+            Sending your request…
+          } @else if (isGuest) {
+            Send Booking Request
+            <span class="material-symbols-outlined text-[18px]">send</span>
+          } @else if (isAuthenticated) {
+            Send Booking Request
+            <span class="material-symbols-outlined text-[18px]">send</span>
+          } @else {
+            Confirm & Book
+            <span class="material-symbols-outlined text-[18px]">check_circle</span>
+          }
+        </button>
+
+        <p class="mt-3 text-center text-sm text-[#718391]">
+          Sending your request asks the doctor for this time. You will be able to follow it from
+          your account, and we will confirm it to you shortly.
+        </p>
+      </div>
+    }
+  </main>
+
+</div>

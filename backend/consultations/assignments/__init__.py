@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Dict, List, Tuple, Type
 logger = logging.getLogger(__name__)
 
 from django.contrib.auth import get_user_model
+from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
 if TYPE_CHECKING:
@@ -96,8 +97,17 @@ class BaseAssignmentHandler(ABC):
 class AssignmentManager:
     def __init__(self, request: "Request") -> None:
         self.request: Request = request
+        # Opened in __enter__ so the availability check and the appointment
+        # creation share one transaction, closed in __exit__.
+        self._transaction = None
 
     def __enter__(self):
+        # One transaction around the handler: the practitioner lock taken inside
+        # it is transaction-scoped, so it is released exactly when this block
+        # ends, which is what makes the hold visible to whoever waits for the
+        # same key.
+        self._transaction = transaction.atomic()
+        self._transaction.__enter__()
         return self
 
     @property
@@ -112,28 +122,49 @@ class AssignmentManager:
         return _handler(self.request)
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        # Si une exception a eu lieu, ces paramètres ne sont pas None :
-        # - exc_type : le type de l'exception (ex: ValueError)
-        # - exc_val : l'instance de l'exception
-        # - exc_tb : le traceback
-        #
-        from ..models import RequestStatus
+        """Close the critical section, then record the outcome.
 
-        if exc_type is not None:
-            if self.request.appointment:
-                self.request.appointment.delete()
-                self.request.appointment = None
-            if self.request.consultation:
-                self.request.consultation.delete()
-                self.request.consultation = None
-            self.request.status = RequestStatus.refused
-            if exc_type == AssignmentException:
-                self.request.refused_reason = f"{exc_val}"
-            else:
-                self.request.refused_reason = f"An unexpected error occured: {exc_val}"
-            self.request.save()
-            logger.error("Assignment exception: %s", exc_val)
-            return
+        The outcome is written after the transaction ends so that it survives an
+        independent rollback of the handler's work, and the failure is never
+        swallowed: Celery still needs to see it.
+        """
+        succeeded = exc_type is None
+
+        try:
+            if not succeeded:
+                self._discard_partial_work()
+
+            # Commit even when the handler failed: removing the partial rows is
+            # the intended final state, and rolling back here would restore them.
+            self._transaction.__exit__(None, None, None)
+        except Exception:
+            # Cleaning up failed. Roll the whole critical section back and let the
+            # original failure be the one that propagates.
+            self._transaction.__exit__(exc_type, exc_val, exc_tb)
+            raise
+        finally:
+            self._transaction = None
+
+        if succeeded:
+            self._record_acceptance()
+        else:
+            self._record_refusal(exc_type, exc_val)
+
+        return None
+
+    def _discard_partial_work(self):
+        """Remove anything a failed handler created, inside the same transaction."""
+        if self.request.appointment:
+            self.request.appointment.delete()
+            self.request.appointment = None
+        if self.request.consultation:
+            self.request.consultation.delete()
+            self.request.consultation = None
+
+    def _record_acceptance(self):
+        # Imported here, and not at module level: consultations.models imports
+        # this module while it is still loading.
+        from ..models import RequestStatus
 
         # Provision encryption now that the consultation's recipients
         # (owned_by, group, beneficiary, ...) are finalised. The server
@@ -149,6 +180,17 @@ class AssignmentManager:
 
         self.request.status = RequestStatus.accepted
         self.request.save()
+
+    def _record_refusal(self, exc_type, exc_val):
+        from ..models import RequestStatus
+
+        self.request.status = RequestStatus.refused
+        if exc_type == AssignmentException:
+            self.request.refused_reason = f"{exc_val}"
+        else:
+            self.request.refused_reason = f"An unexpected error occured: {exc_val}"
+        self.request.save()
+        logger.error("Assignment exception: %s", exc_val)
 
     def _provision_consultation_encryption(self) -> None:
         """If platform encryption is enabled and the consultation was just

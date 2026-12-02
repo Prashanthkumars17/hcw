@@ -93,6 +93,13 @@ def auto_delete_temporary_users():
                 Q(consultation__isnull=False) |
                 Q(consultation_created__isnull=False) |
                 Q(consultation_owned__isnull=False)
+            ).exclude(
+                # A guest who booked without an account has no consultation and
+                # possibly no appointment yet — only a request. Deleting them
+                # would strip the request of its patient, so keep them until the
+                # request reaches a decision.
+                Q(requests_asrequester__isnull=False)
+                | Q(requests_asbeneficiary__isnull=False)
             )
             count, _ = users.delete()
             logger.info(f"Auto-deleted {count} temporary user(s) with no future appointments, no future reminders and no consultations")

@@ -68,20 +68,37 @@ class Main(BaseMessagingProvider):
             message.pk, message.email, from_email,
         )
 
-        subject = message.render_subject or "Message from HCW"
+        subject = message.render_email_subject or "Message from WaruWenJo"
         logger.debug("Subject: %s", subject)
 
-        body = message.render_content
+        # E-mail body: `render_email_content` uses the event's e-mail-only body
+        # and falls back to `render_content` only for events that do not declare
+        # one. When a declared e-mail body cannot be rendered it raises
+        # `EmailContentRenderError`, so the send pipeline records the failure
+        # instead of e-mailing the shared body (which carries the message).
+        body = message.render_email_content
         logger.debug("Plain text body length: %d", len(body) if body else 0)
 
         html_body = message.render_full_html
         logger.debug("HTML body length: %d", len(html_body) if html_body else 0)
 
+        # EMAIL_RECIPIENT_OVERRIDE redirects delivery to a single mailbox (used
+        # in test/sandbox environments where recipient addresses are not real
+        # inboxes, e.g. example.com). The From address is untouched, so the
+        # message still carries the real sender.
+        recipient = settings.EMAIL_RECIPIENT_OVERRIDE or message.email
+        if settings.EMAIL_RECIPIENT_OVERRIDE:
+            logger.info(
+                "Email recipient overridden message_id=%s original=%s "
+                "override=%s",
+                message.pk, message.email, settings.EMAIL_RECIPIENT_OVERRIDE,
+            )
+
         email = EmailWithInlineImages(
             subject=subject,
             body=body,
             from_email=from_email,
-            to=[message.email],
+            to=[recipient],
         )
 
         email.attach_alternative(html_body, "text/html")
@@ -130,6 +147,33 @@ class Main(BaseMessagingProvider):
                 "No inline logo attached for message_id=%s (embed mode): the "
                 "organisation logo could not be read, falling back to text branding",
                 message.pk,
+            )
+
+        # Inline images referenced by the HTML: the consultation illustration,
+        # the details-card icons and the footer social icons. They are attached
+        # in the multipart/related group so no external URL is needed and no
+        # client blocks them as remote content. Message.get_email_inline_assets()
+        # is the single source of truth: the template only emits an <img> for an
+        # asset that is actually returned here.
+        for asset in message.get_email_inline_assets():
+            art_data, art_type, art_cid = asset["data"], asset["mime"], asset["cid"]
+            maintype, subtype = art_type.split("/", 1)
+            if maintype == "image" and subtype != "svg+xml":
+                art = MIMEImage(art_data, _subtype=subtype)
+            else:
+                art = MIMEBase(maintype, subtype)
+                art.set_payload(art_data)
+                Encoders.encode_base64(art)
+            art.add_header("Content-ID", f"<{art_cid}>")
+            art.add_header(
+                "Content-Disposition",
+                "inline",
+                filename=art_cid + (mimetypes.guess_extension(art_type) or ".png"),
+            )
+            email.attach_inline(art)
+            logger.debug(
+                "Attached inline image message_id=%s cid=%s size=%d",
+                message.pk, art_cid, len(art_data),
             )
 
         # Attach ICS file if available (for appointments)

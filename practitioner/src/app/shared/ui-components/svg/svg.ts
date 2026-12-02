@@ -2,7 +2,7 @@ import { Component, input, computed } from '@angular/core';
 import { NgIconComponent } from '@ng-icons/core';
 import { NgStyle } from '@angular/common';
 
-const CUSTOM_SVG_FILES = ['logo', 'logo.svg', 'svg/logo.svg'];
+const CUSTOM_SVG_FILES = ['logo', 'logo.svg', 'svg/logo.svg', 'logo.png', 'svg/logo.png'];
 
 const ICON_MAP: Record<string, string> = {
   calendar: 'heroCalendar',

@@ -218,6 +218,7 @@
     "failedSpecialties": "Failed to load specialties",
     "failedReasons": "Failed to load reasons",
     "failedSlots": "Failed to load available slots",
+    "slotNoLongerAvailable": "The time you chose is no longer available. Please pick another time.",
     "failedDoctors": "Failed to load doctors",
     "selectReasonWarning": "Please select a reason",
     "submitSuccess": "Request submitted successfully",
@@ -563,7 +564,7 @@
     "knownSubtitle": "Recently connected instances",
     "emptyHint": "No instance is set up yet. Add one below.",
     "addTitle": "Add an instance",
-    "hostPlaceholder": "example.consult.hcw-at-home.com",
+    "hostPlaceholder": "example.consult.waruwenjo.com",
     "addButton": "Add and connect",
     "confirmRemoveTitle": "Remove instance?",
     "confirmRemoveMessage": "Remove {{host}} from your saved instances?"
@@ -584,7 +585,7 @@
       "expired": "The signature for this instance has expired.",
       "invalid-signature": "The signature for this instance is invalid.",
       "identity-probe-failed": "Could not reach this instance to verify its identity.",
-      "not-hcw-backend": "This server does not appear to be a HCW instance."
+      "not-hcw-backend": "This server does not appear to be a WaruWenJo instance."
     }
   },
   "practitioner": {

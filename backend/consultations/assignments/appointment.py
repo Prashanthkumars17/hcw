@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 from django.conf import settings
 from django.contrib.auth import get_user_model
 
+from ..booking_lock import lock_practitioner, lock_practitioners
 from . import AssignmentException, BaseAssignmentHandler
 
 User = get_user_model()
@@ -56,15 +57,25 @@ class AssignmentHandler(BaseAssignmentHandler):
 
         # If specific doctor is requested
         if self.request.expected_with:
+            # Lock that practitioner before reading availability: whoever is
+            # already creating an appointment for them holds the same key and
+            # has not committed yet, so this waits and then reads the truth.
+            lock_practitioner(self.request.expected_with_id)
             if self._is_doctor_available(self.request.expected_with):
                 return self.request.expected_with
             return None
 
         # Find doctors with the required specialty
-        doctors = User.objects.filter(specialities=self.request.reason.speciality)
+        doctors = list(
+            User.objects.filter(specialities=self.request.reason.speciality).order_by("pk")
+        )
 
-        if not doctors.exists():
+        if not doctors:
             return None
+
+        # Every candidate is locked up front, in id order, so the scan below is
+        # serialised against any other scan that considers the same doctors.
+        lock_practitioners([doctor.pk for doctor in doctors])
 
         available_doctors = []
         for doctor in doctors:
@@ -109,6 +120,12 @@ class AssignmentHandler(BaseAssignmentHandler):
             bool: True if doctor is available, False otherwise
         """
         from ..models import Appointment, AppointmentStatus, BookingSlot
+
+        # Guard the availability read with the practitioner's lock. The lock is
+        # transaction-scoped, so it also covers the insert that follows a
+        # "available" answer — which is the whole point of taking it here rather
+        # than only in the caller.
+        lock_practitioner(doctor.id)
 
         # Convert requested datetime to doctor's timezone for comparison
         # BookingSlot times are in the doctor's local timezone
@@ -161,7 +178,18 @@ class AssignmentHandler(BaseAssignmentHandler):
                 status=AppointmentStatus.scheduled,
             ).exists()
 
-            if not conflicts:
+            # A guest can be holding the slot right now for the five minutes they
+            # are given to finish their details, so it is as unavailable as an
+            # appointment. A reservation this very request came from is ignored:
+            # the hold it consumed is already spent by the time we are asked.
+            # Imported here, and not at module level: `consultations.models`
+            # imports this module while it is still loading, and the guest
+            # booking module needs those models.
+            from ..guest_booking import reservation_blocks_appointment
+
+            if not conflicts and not reservation_blocks_appointment(
+                doctor.id, requested_datetime, end_time
+            ):
                 return True
 
         return False

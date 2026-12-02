@@ -313,12 +313,22 @@ class Command(BaseCommand):
             )
             return
 
-        _, created = MessagingProvider.objects.get_or_create(
+        provider, created = MessagingProvider.objects.get_or_create(
             name="email",
             communication_method=CommunicationMethod.email,
             defaults={"from_email": from_email},
         )
-        self._report("Email provider", created)
+        if not created:
+            # Re-provisioning must keep the configured sender in sync with the
+            # environment (e.g. after MESSAGING_FROM_EMAIL or EMAIL_HOST_USER
+            # changed). Only the sender is touched: credentials and routing
+            # stay as an operator edited them in the admin.
+            if provider.from_email != from_email:
+                provider.from_email = from_email
+                provider.save(update_fields=["from_email"])
+            self._report("Email provider", created, updated_label="from sender updated")
+        else:
+            self._report("Email provider", created)
 
     def _sync_sso(self, options):
         # django-allauth SocialApp. allauth.socialaccount is a tenant app, so

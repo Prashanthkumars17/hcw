@@ -364,6 +364,21 @@ class RegisterSerializer(serializers.Serializer):
         # to avoid leaking information about registered emails
         existing_user = UserModel.objects.find_by_email(email)
         if existing_user:
+            # A temporary account is the one-off identity a guest booking was
+            # made under. Returning it here would hand whoever registered against
+            # its address an account carrying that guest's consultation history,
+            # before anyone has proved they control the address — so it is
+            # refused rather than adopted. Nothing about it is touched: the guest
+            # booking, its request and its history stay exactly as they are.
+            if existing_user.temporary:
+                raise serializers.ValidationError(
+                    {
+                        "email": _(
+                            "This email address cannot be used to create an account. "
+                            "Please use a different email address."
+                        )
+                    }
+                )
             return existing_user
 
         adapter = get_adapter()
@@ -378,7 +393,10 @@ class RegisterSerializer(serializers.Serializer):
                 )
         user.first_name = self.cleaned_data.get("first_name", "")
         user.last_name = self.cleaned_data.get("last_name", "")
-        user.is_active = False
+        # New self-registered accounts are created active so they can be used
+        # without email verification; email verification is no longer a
+        # prerequisite for registration.
+        user.is_active = True
         user.save()
         setup_user_email(request, user, [])
         return user

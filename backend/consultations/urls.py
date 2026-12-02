@@ -6,6 +6,7 @@ from .views import (
     ConsultationViewSet,
     CustomFieldViewSet,
     DashboardPractitionerView,
+    GuestBookingView,
     MessageViewSet,
     ParticipantViewSet,
     # PrescriptionViewSet,  # endpoint not exposed yet
@@ -55,5 +56,10 @@ urlpatterns = [
     ),
     path("api/", include(router.urls)),
     path("api/reasons/<int:id>/slots/", ReasonSlotsView.as_view(), name="reason_slots"),
+    path(
+        "api/guest/bookings/",
+        GuestBookingView.as_view(),
+        name="guest-booking",
+    ),
     path("api/dashboard/", DashboardPractitionerView.as_view(), name="dashboard_practitioner"),
 ]

@@ -71,6 +71,8 @@ Redis is used as the Celery broker, as the cache, and as the WebSocket channel l
 | `EMAIL_USE_TLS` | *(disabled)* | Enables STARTTLS, typically on port 587. |
 | `EMAIL_USE_SSL` | *(disabled)* | Enables implicit TLS, typically on port 465. Mutually exclusive with `EMAIL_USE_TLS`. |
 | `DEFAULT_FROM_EMAIL` | *(none)* | Sender address used for all outgoing emails. |
+| `MESSAGING_FROM_EMAIL` | value of `EMAIL_HOST_USER` | Sender address written to the `MessagingProvider` database row at bootstrap time (`bootstrap_tenant`). Must match the SMTP authenticated user so the `From` header is valid. Falls back to `EMAIL_HOST_USER` when unset. |
+| `EMAIL_RECIPIENT_OVERRIDE` | *(none)* | When set, every outgoing email is delivered to this mailbox instead of the message's real recipient. Leave empty for normal behaviour (each recipient gets their own mail). Useful in test/sandbox environments where recipient addresses are not real inboxes. |
 
 !!! warning "TLS/SSL flags"
     `EMAIL_USE_TLS` and `EMAIL_USE_SSL` are enabled by **any** non-empty value, including `False` or `0`. To disable them, leave the variable out of the configuration entirely.

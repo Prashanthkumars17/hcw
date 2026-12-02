@@ -746,6 +746,108 @@ class BookingSlot(models.Model):
     )
 
 
+class SlotReservation(models.Model):
+    """A short-lived hold on one practitioner slot, used by the guest-booking flow.
+
+    A patient who has not signed in yet is offered the same appointment as a
+    signed-in one, but the slot they picked has to stay theirs while they enter
+    their details. This model is that hold.
+
+    Design notes:
+    - The hold is *per slot*, not per patient: two independent guests therefore
+      book two different slots without ever seeing each other, and a slot can
+      only ever be held once.
+    - The patient identity is deliberately absent. A reservation carries only an
+      opaque `token`, so nothing personal is stored before the patient decides to
+      complete the booking, and the guest account is created exactly once, when
+      the booking is actually made.
+    - Expiry is enforced by the queries themselves — `status='active'` together
+      with `expires_at` in the future — rather than by a background job, so a
+      stale hold can never outlive its window even if no worker is running.
+
+    Concurrency: creation and completion both take a row lock on the practitioner
+    (`select_for_update`) before checking for conflicts, so two simultaneous
+    attempts on the same slot cannot both succeed.
+    """
+
+    class Status(models.TextChoices):
+        active = "active", _("Active")
+        completed = "completed", _("Completed")
+        expired = "expired", _("Expired")
+        cancelled = "cancelled", _("Cancelled")
+
+    # Length chosen to match the verification-code / token conventions in users.
+    RESERVATION_MINUTES = 5
+
+    token = models.CharField(
+        _("token"), max_length=64, unique=True, db_index=True,
+        help_text=_("Opaque handle the guest must present to complete the booking"),
+    )
+    expected_with = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="slot_reservations",
+        verbose_name=_("practitioner"),
+        help_text=_("Practitioner the slot belongs to"),
+    )
+    reason = models.ForeignKey(
+        "consultations.Reason",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="slot_reservations",
+        verbose_name=_("reason"),
+    )
+    slot_date = models.DateField(_("slot date"))
+    start_time = models.TimeField(_("start time"))
+    end_time = models.TimeField(_("end time"))
+    # The instant the appointment would start, in UTC: the single value the
+    # availability checks and the eventual appointment are compared against.
+    expected_at = models.DateTimeField(_("expected at"), db_index=True)
+    # The instant the slot finishes, worked out once at reservation time from the
+    # slot's own end time. Storing it keeps every overlap check comparing real
+    # instants, with no timezone reconstructed later.
+    expected_end_at = models.DateTimeField(_("expected end at"))
+    expires_at = models.DateTimeField(_("expires at"), db_index=True)
+    status = models.CharField(
+        max_length=16, choices=Status.choices, default=Status.active, db_index=True
+    )
+    # Set once the hold has been turned into a Request, which also makes token
+    # replay impossible.
+    request = models.OneToOneField(
+        "consultations.Request",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="reservation",
+        verbose_name=_("request"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _("slot reservation")
+        verbose_name_plural = _("slot reservations")
+        ordering = ["-created_at"]
+        indexes = [
+            # The two "is this slot still held?" lookups.
+            models.Index(
+                fields=["expected_with", "expected_at", "status", "expires_at"],
+                name="reservation_slot_lookup",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Reservation({self.token[:8]}, {self.status}, {self.expected_at})"
+
+    @property
+    def is_usable(self) -> bool:
+        """True while the hold is both active and inside its window."""
+        return self.status == self.Status.active and self.expires_at > timezone.now()
+
+
 class PrescriptionStatus(models.TextChoices):
     draft = "draft", _("Draft")
     prescribed = "prescribed", _("Prescribed")

@@ -1,0 +1,5 @@
+User-agent: *
+# The booking journey is personal and step-by-step, so it is not crawled.
+Disallow: /booking
+
+Sitemap: https://www.waruwenjo.com/sitemap.xml

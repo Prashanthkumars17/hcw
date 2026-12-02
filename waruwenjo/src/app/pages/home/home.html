@@ -1,0 +1,544 @@
+<div class="wj" style="--accent:#35A6A0">
+<main id="top">
+
+<!-- 2. HERO -->
+<section class="hero">
+<div class="hero-photo" aria-hidden="false"><picture><source type="image/avif" srcset="images/home2/hero.avif"><img src="images/home2/hero.webp" alt="A mother and her young child at home on a video consultation with a smiling doctor on a tablet" width="1672" height="941" fetchpriority="high"></picture></div>
+<div class="hero-wrap hero-in">
+<div class="hero-copy">
+<span class="hero-tag rise"><span class="dot"><span class="ms" aria-hidden="true">videocam</span></span>Online second opinions &amp; video consultations</span>
+<h1 class="rise rise2">Specialist advice by video, <em>wherever you are.</em></h1>
+<p class="sub rise rise3">Book a secure video or audio consultation with a specialist, share your medical reports, and receive a written consultation report, all without leaving home.</p>
+<div class="hero-btns rise rise3">
+<a class="hbtn hbtn-pri" routerLink="/doctors">Get a Second Medical Opinion <span class="ms" aria-hidden="true">arrow_forward</span></a>
+<a class="hbtn hbtn-sec" href="https://www.waruwenjo.com" target="_blank" rel="noopener noreferrer">Get Treatment in India <span class="ms" aria-hidden="true">open_in_new</span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">(opens in a new tab)</span></a>
+</div>
+<ul class="hero-trust rise rise3" aria-label="Highlights">
+<li><span class="ic"><span class="ms" aria-hidden="true">videocam</span></span><span><b>Video or audio</b><small>Consult the way you prefer</small></span></li>
+<li><span class="ic"><span class="ms" aria-hidden="true">lock</span></span><span><b>Secure sessions</b><small>Protected sign-in and calls</small></span></li>
+<li><span class="ic"><span class="ms" aria-hidden="true">picture_as_pdf</span></span><span><b>PDF report</b><small>Your written consultation record</small></span></li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- 3. DOCTORS / SPECIALISTS -->
+<section class="sect dv" id="doctors">
+<div class="wrap">
+<div class="dv-head">
+<div>
+<span class="eyebrow">Our specialists</span>
+<h2 class="h2" style="max-width:640px">Find a specialist to review your case.</h2>
+<p class="lead">Compare experience and languages, then book the next available appointment with a doctor who fits your needs.</p>
+</div>
+<a class="dv-all" routerLink="/doctors">View all doctors <span class="ms" aria-hidden="true">arrow_forward</span></a>
+</div>
+
+@if (doctorsState === 'loading') {
+<div class="dv-state" role="status">Loading specialists…</div>
+} @else if (doctorsState === 'error') {
+<div class="dv-state" role="alert">We could not load the specialists right now.<br><button type="button" class="btn btn-line" (click)="loadSpecialities()">Try again</button></div>
+} @else if (displayedDoctors.length === 0) {
+<div class="dv-state">No specialists are listed at the moment. <a routerLink="/doctors" style="text-decoration:underline">Browse the doctors page</a>.</div>
+} @else {
+<div class="dv-stage" role="region" aria-roledescription="carousel" aria-label="Doctors and specialists">
+<div class="dv-view" #doctorTrack style="-webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 20px), transparent 100%);mask-image:linear-gradient(90deg, #000 calc(100% - 20px), transparent 100%)">
+<div class="dv-track" [style.--pv]="pv">
+@for (c of loopDoctors; track $index) {
+<article class="dr" role="group" aria-roledescription="slide" [attr.aria-label]="(c.i + 1) + ' of ' + displayedDoctors.length" [attr.aria-hidden]="c.copy !== mid ? 'true' : null">
+<div class="dr-ph">@if (getDoctorPhoto(c.d); as src) {<picture><source type="image/avif" [attr.srcset]="src | avif"><img [src]="src" [alt]="c.d.picture ? getDoctorName(c.d) : 'Illustrative stock portrait, not ' + getDoctorName(c.d)" width="640" height="640" loading="lazy"></picture>@if (!c.d.picture) {<span class="dr-sample">Illustrative photo</span>}} @else {<span class="dr-mono" role="img" [attr.aria-label]="'Initials of ' + getDoctorName(c.d)">{{ getInitials(getDoctorName(c.d)) }}</span>}</div>
+<div class="dr-b">
+@if (getFirstSpecialityName(c.d); as spec) {<span class="dr-spec"><span class="ms" aria-hidden="true">{{ iconFor(spec) }}</span>{{ spec }}</span>}
+<h3>{{ getDoctorName(c.d) }}</h3>
+<p class="dr-q">{{ qualifications(c.d) || c.d.job_title || 'Qualifications not provided in profile' }}</p>
+<ul class="dr-facts">
+<li><span class="ms" aria-hidden="true">workspace_premium</span><span>{{ experience(c.d) || 'Experience not provided in profile' }}</span></li>
+<li><span class="ms" aria-hidden="true">translate</span><span>{{ languages(c.d) || 'Languages not provided in profile' }}</span></li>
+@if (getOrganisationName(c.d); as org) {<li><span class="ms" aria-hidden="true">local_hospital</span><span>{{ org }}@if (getDoctorLocation(c.d); as loc) { · {{ loc }}}</span></li>}
+</ul>
+<div class="dr-slot"><i aria-hidden="true"></i><span><b>Availability</b>Shown when you book</span></div>
+<div class="dr-act">
+<a class="dr-book" href="#" [attr.tabindex]="c.copy === mid ? 0 : -1" (click)="bookDoctor($event, c.d)">Book Appointment <span class="ms" aria-hidden="true">arrow_forward</span></a>
+<a class="dr-view" [routerLink]="['/doctors', c.d.pk]" [attr.tabindex]="c.copy === mid ? 0 : -1">View Profile <span class="ms" aria-hidden="true">chevron_right</span></a>
+</div>
+</div>
+</article>
+}
+</div>
+</div>
+<p class="dv-swipe">Swipe to see more doctors</p>
+<div class="dv-ctl">
+<p class="dv-count" aria-live="off">Showing {{ displayedDoctors.length }} {{ displayedDoctors.length === 1 ? 'doctor' : 'doctors' }}</p>
+@if (looping) {
+<div class="dv-mid">
+<button type="button" class="dv-pause" aria-label="Pause automatic sliding" [attr.aria-pressed]="paused" (click)="togglePause()"><span class="ms" aria-hidden="true">{{ paused ? 'play_arrow' : 'pause' }}</span></button>
+<div class="dv-dots" role="group" aria-label="Choose first visible doctor">
+@for (d of displayedDoctors; track d.pk; let j = $index) {
+<button type="button" [class.on]="j === dotIndex" [attr.aria-label]="'Show doctors starting from ' + (j + 1) + ' of ' + displayedDoctors.length" [attr.aria-current]="j === dotIndex ? 'true' : 'false'" (click)="goTo(j)"><i></i></button>
+}
+</div>
+</div>
+<div class="dv-arrows">
+<button type="button" class="dv-arrow" aria-label="Previous doctor" (click)="stepMarquee(-1)"><span class="ms" aria-hidden="true">arrow_back</span></button>
+<button type="button" class="dv-arrow" aria-label="Next doctor" (click)="stepMarquee(1)"><span class="ms" aria-hidden="true">arrow_forward</span></button>
+</div>
+}
+</div>
+<p class="dv-note">Qualifications, experience and languages appear when the doctor's profile provides them. Availability is shown when you book.</p>
+</div>
+}
+</div>
+</section>
+
+<!-- 4. HOW IT WORKS -->
+<section class="sect hw" id="how">
+<div class="hw-wrap">
+<div class="hw-head">
+<div>
+<span class="eyebrow">How it works</span>
+<h2 class="h2" style="max-width:720px">Six clear steps from first question to final report.</h2>
+</div>
+<span class="hw-case"><span class="dot"><span class="ms" aria-hidden="true">route</span></span>Follow one sample case: a cardiology second opinion</span>
+</div>
+<div class="hw-flow" id="hw-flow">
+<div class="hw-spine" aria-hidden="true"><div class="hw-fill"></div></div>
+<div class="hw-stage" data-step="1">
+<div class="hw-mid"><span class="hw-node" aria-hidden="true">1</span></div>
+<div class="hw-vis"><div class="hw-ui" role="img" aria-label="Illustration: a list of medical specialities with Cardiology selected"><div class="hw-uh"><span class="ic"><span class="ms" aria-hidden="true">stethoscope</span></span>Choose a speciality<small>Sample</small></div><div class="hw-ub"><div class="m-search"><span class="ms" aria-hidden="true">search</span>Search specialities</div><div class="m-chips">
+<div class="m-chip"><span class="ms" aria-hidden="true">stethoscope</span>General Medicine</div>
+<div class="m-chip sel"><span class="ms" aria-hidden="true">cardiology</span>Cardiology</div>
+<div class="m-chip"><span class="ms" aria-hidden="true">neurology</span>Neurology</div>
+<div class="m-chip"><span class="ms" aria-hidden="true">dermatology</span>Dermatology</div>
+<div class="m-chip"><span class="ms" aria-hidden="true">orthopedics</span>Orthopaedics</div>
+<div class="m-chip"><span class="ms" aria-hidden="true">child_care</span>Paediatrics</div>
+</div></div></div></div>
+<div class="hw-txt">
+<span class="hw-label">Step 1 of 6 · Speciality</span>
+<h3>Choose your speciality</h3>
+<p>Pick the area of medicine your question belongs to.</p>
+<span class="hw-carry"><span class="ms" aria-hidden="true">check_circle</span>Sample case: Cardiology</span>
+<div class="hw-scene sc1" data-dur="10000" role="img" aria-label="Animation: a patient browses speciality options on a laptop, a cursor selects Cardiology and a confirmation appears"><svg viewBox="42 4 318 214" aria-hidden="true"><g class="all"><ellipse cx="180" cy="206" rx="170" ry="5" fill="#123B56" opacity=".07"/><rect x="122" y="148" width="222" height="6" rx="3" fill="#D3E2EA"/><rect x="128" y="154" width="5" height="52" fill="#D3E2EA"/><rect x="330" y="154" width="5" height="52" fill="#D3E2EA"/><rect x="146" y="142" width="170" height="6" rx="3" fill="#AFC3CF"/><rect x="156" y="38" width="150" height="106" rx="9" fill="#173A52"/><rect x="318" y="134" width="18" height="14" rx="3" fill="#fff" stroke="#C4DAE6"/><path d="M327 134 C320 124 321 116 326 112 C330 120 330 126 327 134Z" fill="#3E9C8A"/><path d="M327 134 C334 126 340 122 343 116 C335 116 329 124 327 134Z" fill="#56B4A0"/><path d="M327 134 C322 128 314 126 312 120 C321 120 326 126 327 134Z" fill="#7FC9B8"/><clipPath id="sc1clip"><rect x="161" y="43" width="140" height="94" rx="4"/></clipPath><rect x="161" y="43" width="140" height="94" rx="4" fill="#F8FCFE"/><g clip-path="url(#sc1clip)"><rect x="161" y="43" width="140" height="17" fill="#fff"/><rect x="161" y="60" width="140" height="1" fill="#E3EDF3"/><circle cx="169" cy="51.5" r="3.5" fill="#35A6A0"/><g class="s1-hd"><text x="177" y="54.5" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="8.5" font-weight="700" fill="#123B56">Choose a speciality</text></g><g class="s1-ch0" style="transform-origin:197px 77px"><rect class="s1-r0" x="164" y="64" width="66" height="26" rx="8" fill="#fff" stroke="#D8E6EE" stroke-width="1"/><circle cx="175" cy="77" r="5.8" fill="#176A9A" opacity=".9"/><path d="M175 73.2 v7.6 M171.2 77 h7.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><text x="183.5" y="80" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="6.8" font-weight="600" fill="#123B56">General</text></g><g class="s1-ch1" style="transform-origin:267px 77px"><rect class="s1-r1" x="234" y="64" width="66" height="26" rx="8" fill="#fff" stroke="#D8E6EE" stroke-width="1"/><circle cx="245" cy="77" r="5.8" fill="#E5484D" opacity=".9"/><path d="M245 80 C239.5 76 241.5 72.6 245 75 C248.5 72.6 250.5 76 245 80Z" fill="#fff"/><text x="253.5" y="80" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="6.8" font-weight="600" fill="#123B56">Cardiology</text></g><g class="s1-ch2" style="transform-origin:197px 107px"><rect class="s1-r2" x="164" y="94" width="66" height="26" rx="8" fill="#fff" stroke="#D8E6EE" stroke-width="1"/><circle cx="175" cy="107" r="5.8" fill="#9B86D8" opacity=".9"/><text x="183.5" y="110" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="6.8" font-weight="600" fill="#123B56">Neurology</text></g><g class="s1-ch3" style="transform-origin:267px 107px"><rect class="s1-r3" x="234" y="94" width="66" height="26" rx="8" fill="#fff" stroke="#D8E6EE" stroke-width="1"/><circle cx="245" cy="107" r="5.8" fill="#7FC9E8" opacity=".9"/><text x="253.5" y="110" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="6.8" font-weight="600" fill="#123B56">Dermatology</text></g><circle class="s1-rip" cx="267" cy="77" r="17" fill="none" stroke="#35A6A0" stroke-width="2"/><g class="s1-chk"><circle cx="296" cy="67" r="6" fill="#35A6A0"/><path d="M293.5 67.5 L295.4 69.2 L298.8 65.0" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g><g class="s1-bar"><rect x="165" y="122" width="136" height="14" rx="7" fill="#0F7F79"/><circle cx="175" cy="129" r="4" fill="#fff"/><path d="M173.2 129.2 l1.4 1.4 l2.4 -2.8" fill="none" stroke="#0F7F79" stroke-width="1.3" stroke-linecap="round"/><text x="183" y="131.8" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="7.5" font-weight="700" fill="#fff">Cardiology selected</text></g><g class="s1-cur"><path d="M0 0 L0 15 L4 11.4 L7 18 L9.8 16.8 L6.9 10.4 L12 10.4Z" fill="#123B56" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></g></g><g class="p1-uaB" style="transform-origin:95px 122px"><rect x="91.2" y="120" width="7.6" height="24" rx="3.8" fill="#2C8C86"/><g class="p1-faB" style="transform-origin:95px 144px"><rect x="91.6" y="142" width="6.8" height="22" rx="3.4" fill="#2C8C86"/><circle cx="95" cy="165" r="4.4" fill="#E7B999"/></g></g><rect x="68" y="112" width="8" height="94" rx="4" fill="#C3D8E3"/><rect x="72" y="162" width="52" height="7" rx="3.5" fill="#C3D8E3"/><rect x="96" y="152" width="40" height="11" rx="5.5" fill="#234E6B"/><rect x="125" y="158" width="11" height="42" rx="5" fill="#234E6B"/><ellipse cx="132" cy="201" rx="11" ry="4.5" fill="#1B3A52"/><g class="p1-body" style="transform-origin:102px 158px"><rect x="85" y="114" width="34" height="47" rx="14" fill="#35A6A0"/><rect x="85" y="118" width="17" height="40" rx="8" fill="#2C8C86" opacity=".55"/></g><rect x="100" y="102" width="8" height="16" rx="2" fill="#E7B999"/><g class="p1-head" style="transform-origin:104px 106px"><path d="M87 108 C82 88 90 71 104 71 C118 71 124 88 120 108 Z" fill="#4A2E22" transform="translate(-2 0)"/><circle cx="91" cy="94" r="3.4" fill="#E7B999"/><circle cx="104" cy="92" r="15" fill="#E7B999"/><path d="M88.5 91 C88 72 120 72 119.5 91 C115 82 98 81 88.5 91Z" fill="#4A2E22"/><g class="p1-brow" style="transform-origin:110.5px 85px"><path d="M103.6 85.5 Q107 83.4 110.4 85.2" fill="none" stroke="#4A2E22" stroke-width="1.5" stroke-linecap="round"/><path d="M110.6 85.2 Q114 83.4 117.4 85.5" fill="none" stroke="#4A2E22" stroke-width="1.5" stroke-linecap="round"/></g><g class="p1-eyes" style="transform-origin:110.5px 91px"><ellipse cx="107" cy="91" rx="2.1" ry="2.9" fill="#2A1C16"/><ellipse cx="114" cy="91" rx="2.1" ry="2.9" fill="#2A1C16"/><circle cx="107.7" cy="89.8" r=".8" fill="#fff"/><circle cx="114.7" cy="89.8" r=".8" fill="#fff"/></g><circle cx="116" cy="97" r="3.2" fill="#F08A7A" opacity=".35"/><path d="M111 94 q2.2 3 0 4" fill="none" stroke="#00000022" stroke-width="1.1" stroke-linecap="round"/><g class="p1-ms" style="transform-origin:111px 100px"><path d="M106.5 100 Q111.5 104.5 116 100" fill="none" stroke="#7A2E2E" stroke-width="1.7" stroke-linecap="round"/></g><g class="p1-mo" style="transform-origin:111.5px 101px"><ellipse cx="111.5" cy="101" rx="3.6" ry="3.1" fill="#7A2E2E"/><ellipse cx="111.5" cy="102.4" rx="2.2" ry="1.2" fill="#E58C8C"/></g></g><g class="p1-uaF" style="transform-origin:112px 122px"><rect x="108.2" y="120" width="7.6" height="24" rx="3.8" fill="#35A6A0"/><g class="p1-faF" style="transform-origin:112px 144px"><rect x="108.6" y="142" width="6.8" height="22" rx="3.4" fill="#35A6A0"/><circle cx="112" cy="165" r="4.4" fill="#E7B999"/></g></g></g></svg></div>
+</div>
+</div>
+<div class="hw-stage hw-flip" data-step="2">
+<div class="hw-mid"><span class="hw-node" aria-hidden="true">2</span></div>
+<div class="hw-vis"><div class="hw-ui" role="img" aria-label="Illustration: doctor profiles in the Cardiology speciality with one doctor selected"><div class="hw-uh"><span class="ic"><span class="ms" aria-hidden="true">person_search</span></span>Cardiology specialists<small>Sample</small></div><div class="hw-ub">
+<div class="m-doc"><span class="m-av">SA</span><span><b>Dr. Sample A</b><small>MBBS, DM · 22 yrs · English, Hindi</small></span><span class="ghost">View</span></div>
+<div class="m-doc sel"><span class="m-av">SB</span><span><b>Dr. Sample B</b><small>MBBS, DM · 18 yrs · English, Tamil</small></span><span class="tick"><span class="ms" aria-hidden="true">check</span></span></div>
+<div class="m-doc"><span class="m-av">SC</span><span><b>Dr. Sample C</b><small>MBBS, MD · 14 yrs · English, Telugu</small></span><span class="ghost">View</span></div>
+</div></div></div>
+<div class="hw-txt">
+<span class="hw-label">Step 2 of 6 · Doctor</span>
+<h3>Find your doctor</h3>
+<p>Compare experience and languages, then choose a specialist.</p>
+<span class="hw-carry"><span class="ms" aria-hidden="true">check_circle</span>Speciality: Cardiology</span>
+<div class="hw-scene sc2" data-dur="10500" role="img" aria-label="Animation: a patient browses a list of cardiologists on a laptop and selects a doctor, who waves hello"><svg viewBox="42 4 318 214" aria-hidden="true"><g class="all"><ellipse cx="180" cy="206" rx="170" ry="5" fill="#123B56" opacity=".07"/><rect x="122" y="148" width="222" height="6" rx="3" fill="#D3E2EA"/><rect x="128" y="154" width="5" height="52" fill="#D3E2EA"/><rect x="330" y="154" width="5" height="52" fill="#D3E2EA"/><rect x="146" y="142" width="170" height="6" rx="3" fill="#AFC3CF"/><rect x="156" y="38" width="150" height="106" rx="9" fill="#173A52"/><linearGradient id="s2g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3DB8B1"/><stop offset="1" stop-color="#176A9A"/></linearGradient><clipPath id="sc2clip"><rect x="161" y="43" width="140" height="94" rx="4"/></clipPath><rect x="161" y="43" width="140" height="94" rx="4" fill="#F8FCFE"/><g clip-path="url(#sc2clip)"><rect x="161" y="43" width="140" height="17" fill="#fff"/><rect x="161" y="60" width="140" height="1" fill="#E3EDF3"/><circle cx="169" cy="51.5" r="3.5" fill="#35A6A0"/><g class="s2-hd"><text x="177" y="54.5" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="8.5" font-weight="700" fill="#123B56">Cardiology specialists</text></g><g class="s2-row0"><rect class="s2-rr0" x="165" y="62" width="132" height="22" rx="8" fill="#fff" stroke="#D8E6EE"/><circle cx="178" cy="73" r="7.5" fill="url(#s2g)"/><text x="178" y="75.4" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="6" font-weight="700" fill="#fff">SA</text><text x="190" y="71.6" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="7.4" font-weight="700" fill="#123B56">Dr. Sample A</text><text x="190" y="79.4" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="5.8" font-weight="500" fill="#5B7487">22 yrs · English, Hindi</text><text x="290" y="75" text-anchor="end" font-family="Inter,Arial,sans-serif" font-size="6.4" font-weight="700" fill="#176A9A">View</text></g><g class="s2-row1"><rect class="s2-rr1" x="165" y="87" width="132" height="22" rx="8" fill="#fff" stroke="#D8E6EE"/><circle cx="178" cy="98" r="7.5" fill="url(#s2g)"/><text x="178" y="100.4" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="6" font-weight="700" fill="#fff">SB</text><text x="190" y="96.6" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="7.4" font-weight="700" fill="#123B56">Dr. Sample B</text><text x="190" y="104.4" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="5.8" font-weight="500" fill="#5B7487">18 yrs · English, Tamil</text></g><g class="s2-row2"><rect class="s2-rr2" x="165" y="112" width="132" height="22" rx="8" fill="#fff" stroke="#D8E6EE"/><circle cx="178" cy="123" r="7.5" fill="url(#s2g)"/><text x="178" y="125.4" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="6" font-weight="700" fill="#fff">SC</text><text x="190" y="121.6" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="7.4" font-weight="700" fill="#123B56">Dr. Sample C</text><text x="190" y="129.4" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="5.8" font-weight="500" fill="#5B7487">14 yrs · English, Telugu</text><text x="290" y="125" text-anchor="end" font-family="Inter,Arial,sans-serif" font-size="6.4" font-weight="700" fill="#176A9A">View</text></g><g class="s2-tick"><circle cx="288" cy="99" r="6" fill="#35A6A0"/><path d="M285.5 99.5 L287.4 101.2 L290.8 97.0" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g><g class="s2-book" style="transform-origin:270px 99px"><rect x="252" y="93" width="34" height="12" rx="6" fill="#123B56"/><text x="269" y="101.4" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="6.8" font-weight="700" fill="#fff">Book</text></g><circle class="s2-rip" cx="230" cy="98" r="16" fill="none" stroke="#35A6A0" stroke-width="2"/><g class="s2-cur"><path d="M0 0 L0 15 L4 11.4 L7 18 L9.8 16.8 L6.9 10.4 L12 10.4Z" fill="#123B56" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></g></g><g class="d2-uaB" style="transform-origin:347px 125px"><rect x="343.2" y="123" width="7.6" height="24" rx="3.8" fill="#DCE9F0"/><g class="d2-faB" style="transform-origin:347px 147px"><rect x="343.6" y="145" width="6.8" height="22" rx="3.4" fill="#DCE9F0"/><circle cx="347" cy="168" r="4.4" fill="#C08560"/></g></g><rect x="317" y="157" width="11" height="42" rx="5" fill="#234E6B"/><ellipse cx="320.5" cy="202" rx="8.5" ry="4" fill="#1B3A52"/><rect x="334" y="157" width="11" height="42" rx="5" fill="#234E6B"/><ellipse cx="337.5" cy="202" rx="8.5" ry="4" fill="#1B3A52"/><g class="d2-body" style="transform-origin:331px 159px"><rect x="314" y="117" width="34" height="45" rx="14" fill="#FFFFFF"/><rect x="331" y="121" width="17" height="38" rx="8" fill="#DCE9F0" opacity=".55"/><path d="M325 117 L330.5 133 L337 117" fill="#35A6A0"/><path d="M324 120 C320 143 339 147 340 131" fill="none" stroke="#176A9A" stroke-width="1.6" stroke-linecap="round"/><circle cx="340" cy="131" r="2.4" fill="#176A9A"/><rect x="321" y="141" width="7" height="4.5" rx="1.2" fill="#35A6A0"/></g><rect x="326" y="111" width="8" height="10" rx="2" fill="#C08560"/><g class="d2-head" style="transform-origin:330px 115px"><path d="M313 117 C308 97 316 80 330 80 C344 80 350 97 346 117 Z" fill="#2A2420" transform="translate(2 0)"/><circle cx="343" cy="103" r="3.4" fill="#C08560"/><circle cx="330" cy="101" r="15" fill="#C08560"/><path d="M314.5 100 C314 81 346 81 345.5 100 C341 91 324 90 314.5 100Z" fill="#2A2420"/><g class="d2-brow" style="transform-origin:323.5px 94px"><path d="M323.6 94.5 Q327 92.4 330.4 94.2" fill="none" stroke="#2A2420" stroke-width="1.5" stroke-linecap="round"/><path d="M316.6 94.2 Q320 92.4 323.4 94.5" fill="none" stroke="#2A2420" stroke-width="1.5" stroke-linecap="round"/></g><g class="d2-eyes" style="transform-origin:323.5px 100px"><ellipse cx="327" cy="100" rx="2.1" ry="2.9" fill="#2A1C16"/><ellipse cx="320" cy="100" rx="2.1" ry="2.9" fill="#2A1C16"/><circle cx="327.7" cy="98.8" r=".8" fill="#fff"/><circle cx="320.7" cy="98.8" r=".8" fill="#fff"/></g><circle cx="318" cy="106" r="3.2" fill="#F08A7A" opacity=".35"/><path d="M323 103 q-2.2 3 0 4" fill="none" stroke="#00000022" stroke-width="1.1" stroke-linecap="round"/><g class="d2-ms" style="transform-origin:323px 109px"><path d="M327.5 109 Q322.5 113.5 318 109" fill="none" stroke="#7A2E2E" stroke-width="1.7" stroke-linecap="round"/></g><g class="d2-mo" style="transform-origin:322.5px 110px"><ellipse cx="322.5" cy="110" rx="3.6" ry="3.1" fill="#7A2E2E"/><ellipse cx="322.5" cy="111.4" rx="2.2" ry="1.2" fill="#E58C8C"/></g></g><g class="d2-uaF" style="transform-origin:315px 125px"><rect x="311.2" y="123" width="7.6" height="24" rx="3.8" fill="#FFFFFF"/><g class="d2-faF" style="transform-origin:315px 147px"><rect x="311.6" y="145" width="6.8" height="22" rx="3.4" fill="#FFFFFF"/><circle cx="315" cy="168" r="4.4" fill="#C08560"/></g></g><g class="p2-uaB" style="transform-origin:95px 122px"><rect x="91.2" y="120" width="7.6" height="24" rx="3.8" fill="#115378"/><g class="p2-faB" style="transform-origin:95px 144px"><rect x="91.6" y="142" width="6.8" height="22" rx="3.4" fill="#115378"/><circle cx="95" cy="165" r="4.4" fill="#E7B999"/></g></g><rect x="68" y="112" width="8" height="94" rx="4" fill="#C3D8E3"/><rect x="72" y="162" width="52" height="7" rx="3.5" fill="#C3D8E3"/><rect x="96" y="152" width="40" height="11" rx="5.5" fill="#234E6B"/><rect x="125" y="158" width="11" height="42" rx="5" fill="#234E6B"/><ellipse cx="132" cy="201" rx="11" ry="4.5" fill="#1B3A52"/><g class="p2-body" style="transform-origin:102px 158px"><rect x="85" y="114" width="34" height="47" rx="14" fill="#176A9A"/><rect x="85" y="118" width="17" height="40" rx="8" fill="#115378" opacity=".55"/></g><rect x="100" y="102" width="8" height="16" rx="2" fill="#E7B999"/><g class="p2-head" style="transform-origin:104px 106px"><circle cx="91" cy="94" r="3.4" fill="#E7B999"/><circle cx="104" cy="92" r="15" fill="#E7B999"/><path d="M88.5 91 C88 72 120 72 119.5 91 C115 82 98 81 88.5 91Z" fill="#3A2A22"/><g class="p2-brow" style="transform-origin:110.5px 85px"><path d="M103.6 85.5 Q107 83.4 110.4 85.2" fill="none" stroke="#3A2A22" stroke-width="1.5" stroke-linecap="round"/><path d="M110.6 85.2 Q114 83.4 117.4 85.5" fill="none" stroke="#3A2A22" stroke-width="1.5" stroke-linecap="round"/></g><g class="p2-eyes" style="transform-origin:110.5px 91px"><ellipse cx="107" cy="91" rx="2.1" ry="2.9" fill="#2A1C16"/><ellipse cx="114" cy="91" rx="2.1" ry="2.9" fill="#2A1C16"/><circle cx="107.7" cy="89.8" r=".8" fill="#fff"/><circle cx="114.7" cy="89.8" r=".8" fill="#fff"/></g><circle cx="116" cy="97" r="3.2" fill="#F08A7A" opacity=".35"/><path d="M111 94 q2.2 3 0 4" fill="none" stroke="#00000022" stroke-width="1.1" stroke-linecap="round"/><g class="p2-ms" style="transform-origin:111px 100px"><path d="M106.5 100 Q111.5 104.5 116 100" fill="none" stroke="#7A2E2E" stroke-width="1.7" stroke-linecap="round"/></g><g class="p2-mo" style="transform-origin:111.5px 101px"><ellipse cx="111.5" cy="101" rx="3.6" ry="3.1" fill="#7A2E2E"/><ellipse cx="111.5" cy="102.4" rx="2.2" ry="1.2" fill="#E58C8C"/></g></g><g class="p2-uaF" style="transform-origin:112px 122px"><rect x="108.2" y="120" width="7.6" height="24" rx="3.8" fill="#176A9A"/><g class="p2-faF" style="transform-origin:112px 144px"><rect x="108.6" y="142" width="6.8" height="22" rx="3.4" fill="#176A9A"/><circle cx="112" cy="165" r="4.4" fill="#E7B999"/></g></g></g></svg></div>
+</div>
+</div>
+<div class="hw-stage" data-step="3">
+<div class="hw-mid"><span class="hw-node" aria-hidden="true">3</span></div>
+<div class="hw-vis"><div class="hw-ui" role="img" aria-label="Illustration: a calendar with available dates and time slots, one slot selected"><div class="hw-uh"><span class="ic"><span class="ms" aria-hidden="true">event_available</span></span>Select an appointment<small>Sample</small></div><div class="hw-ub">
+<div class="m-cal-h"><span>November</span><span><span class="ms" aria-hidden="true">chevron_left</span><span class="ms" aria-hidden="true">chevron_right</span></span></div>
+<div class="m-cal"><div class="wd">M</div><div class="wd">T</div><div class="wd">W</div><div class="wd">T</div><div class="wd">F</div><div class="wd">S</div><div class="wd">S</div><div class="m-date av">10</div><div class="m-date na">11</div><div class="m-date av">12</div><div class="m-date av">13</div><div class="m-date sel av">14</div><div class="m-date na">15</div><div class="m-date na">16</div><div class="m-date av">17</div><div class="m-date av">18</div><div class="m-date na">19</div><div class="m-date av">20</div><div class="m-date av">21</div><div class="m-date na">22</div><div class="m-date na">23</div></div>
+<div class="m-times"><div class="m-slot">9:30</div><div class="m-slot sel">10:00</div><div class="m-slot">10:30</div><div class="m-slot">11:30</div></div>
+<div class="m-tz"><span class="ms" aria-hidden="true">public</span>Times shown in your time zone</div>
+</div></div></div>
+<div class="hw-txt">
+<span class="hw-label">Step 3 of 6 · Appointment</span>
+<h3>Select an available appointment</h3>
+<p>Pick an open date and time, shown in your time zone.</p>
+<span class="hw-carry"><span class="ms" aria-hidden="true">check_circle</span>Dr. Sample B · Cardiology</span>
+<div class="hw-scene sc3" data-dur="10500" role="img" aria-label="Animation: a patient picks an available date on a calendar, then a time slot, and the appointment is confirmed"><svg viewBox="42 4 318 214" aria-hidden="true"><g class="all"><ellipse cx="180" cy="206" rx="170" ry="5" fill="#123B56" opacity=".07"/><rect x="122" y="148" width="222" height="6" rx="3" fill="#D3E2EA"/><rect x="128" y="154" width="5" height="52" fill="#D3E2EA"/><rect x="330" y="154" width="5" height="52" fill="#D3E2EA"/><rect x="146" y="142" width="170" height="6" rx="3" fill="#AFC3CF"/><rect x="156" y="38" width="150" height="106" rx="9" fill="#173A52"/><rect x="324" y="135" width="12" height="13" rx="3" fill="#35A6A0"/><path d="M336 138 q6 1 5 5 q-1 3 -5 3" fill="none" stroke="#35A6A0" stroke-width="2.4"/><clipPath id="sc3clip"><rect x="161" y="43" width="140" height="94" rx="4"/></clipPath><rect x="161" y="43" width="140" height="94" rx="4" fill="#F8FCFE"/><g clip-path="url(#sc3clip)"><rect x="161" y="43" width="140" height="17" fill="#fff"/><rect x="161" y="60" width="140" height="1" fill="#E3EDF3"/><circle cx="169" cy="51.5" r="3.5" fill="#35A6A0"/><g class="s3-hd"><text x="177" y="54.5" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="8.5" font-weight="700" fill="#123B56">Select an appointment</text></g><g class="s3-A" style="transform-origin:231px 96px"><text x="167" y="72" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="7.8" font-weight="700" fill="#123B56">November</text><g><text x="278" y="72" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="9" font-weight="600" fill="#5B7487">‹</text><text x="290" y="72" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="9" font-weight="600" fill="#5B7487">›</text></g><text x="172.0" y="82" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="5.8" font-weight="600" fill="#7A90A0">M</text><text x="191.2" y="82" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="5.8" font-weight="600" fill="#7A90A0">T</text><text x="210.4" y="82" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="5.8" font-weight="600" fill="#7A90A0">W</text><text x="229.6" y="82" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="5.8" font-weight="600" fill="#7A90A0">T</text><text x="248.8" y="82" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="5.8" font-weight="600" fill="#7A90A0">F</text><text x="268.0" y="82" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="5.8" font-weight="600" fill="#7A90A0">S</text><text x="287.2" y="82" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="5.8" font-weight="600" fill="#7A90A0">S</text><g class="s3-d0" style="transform-origin:172.0px 95px"><text x="172.0" y="96.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="500" fill="#123B56">10</text><circle cx="172.0" cy="101.4" r="1.1" fill="#35A6A0"/></g><g class="s3-d1" style="transform-origin:191.2px 95px"><text x="191.2" y="96.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="500" fill="#A5B7C4">11</text></g><g class="s3-d2" style="transform-origin:210.4px 95px"><circle class="s3-seld" cx="210.4" cy="94" r="7.2" fill="#123B56"/><text class="s3-sel-t" x="210.4" y="96.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="700" fill="#fff">12</text></g><g class="s3-d3" style="transform-origin:229.6px 95px"><text x="229.6" y="96.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="500" fill="#123B56">13</text><circle cx="229.6" cy="101.4" r="1.1" fill="#35A6A0"/></g><g class="s3-d4" style="transform-origin:248.8px 95px"><text x="248.8" y="96.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="500" fill="#123B56">14</text><circle cx="248.8" cy="101.4" r="1.1" fill="#35A6A0"/></g><g class="s3-d5" style="transform-origin:268.0px 95px"><text x="268.0" y="96.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="500" fill="#A5B7C4">15</text></g><g class="s3-d6" style="transform-origin:287.2px 95px"><text x="287.2" y="96.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="500" fill="#A5B7C4">16</text></g><g class="s3-d7" style="transform-origin:172.0px 111px"><text x="172.0" y="112.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="500" fill="#123B56">17</text><circle cx="172.0" cy="117.4" r="1.1" fill="#35A6A0"/></g><g class="s3-d8" style="transform-origin:191.2px 111px"><text x="191.2" y="112.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="500" fill="#123B56">18</text><circle cx="191.2" cy="117.4" r="1.1" fill="#35A6A0"/></g><g class="s3-d9" style="transform-origin:210.4px 111px"><text x="210.4" y="112.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="500" fill="#A5B7C4">19</text></g><g class="s3-d10" style="transform-origin:229.6px 111px"><text x="229.6" y="112.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="500" fill="#123B56">20</text><circle cx="229.6" cy="117.4" r="1.1" fill="#35A6A0"/></g><g class="s3-d11" style="transform-origin:248.8px 111px"><text x="248.8" y="112.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="500" fill="#123B56">21</text><circle cx="248.8" cy="117.4" r="1.1" fill="#35A6A0"/></g><g class="s3-d12" style="transform-origin:268.0px 111px"><text x="268.0" y="112.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="500" fill="#A5B7C4">22</text></g><g class="s3-d13" style="transform-origin:287.2px 111px"><text x="287.2" y="112.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="500" fill="#A5B7C4">23</text></g><g class="s3-d14" style="transform-origin:172.0px 127px"><text x="172.0" y="128.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="500" fill="#123B56">24</text><circle cx="172.0" cy="133.4" r="1.1" fill="#35A6A0"/></g><g class="s3-d15" style="transform-origin:191.2px 127px"><text x="191.2" y="128.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="500" fill="#123B56">25</text><circle cx="191.2" cy="133.4" r="1.1" fill="#35A6A0"/></g><g class="s3-d16" style="transform-origin:210.4px 127px"><text x="210.4" y="128.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="500" fill="#123B56">26</text><circle cx="210.4" cy="133.4" r="1.1" fill="#35A6A0"/></g><g class="s3-d17" style="transform-origin:229.6px 127px"><text x="229.6" y="128.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="500" fill="#123B56">27</text><circle cx="229.6" cy="133.4" r="1.1" fill="#35A6A0"/></g><g class="s3-d18" style="transform-origin:248.8px 127px"><text x="248.8" y="128.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="500" fill="#123B56">28</text><circle cx="248.8" cy="133.4" r="1.1" fill="#35A6A0"/></g><g class="s3-d19" style="transform-origin:268.0px 127px"><text x="268.0" y="128.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="500" fill="#A5B7C4">29</text></g><g class="s3-d20" style="transform-origin:287.2px 127px"><text x="287.2" y="128.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="500" fill="#A5B7C4">30</text></g><circle class="s3-rip" cx="210.4" cy="94" r="12" fill="none" stroke="#35A6A0" stroke-width="2"/></g><g class="s3-B" style="transform-origin:231px 96px"><rect x="165" y="63" width="62" height="13" rx="6.5" fill="#DDF3EF"/><circle cx="173" cy="69.5" r="2.6" fill="#0F7F79"/><text x="179" y="72.6" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="6.8" font-weight="700" fill="#0F7F79">Tue 12 Nov</text><text x="167" y="89" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="7" font-weight="600" fill="#5B7487">Available times</text><g class="s3-sl0" style="transform-origin:186px 105px"><rect class="s3-sr0" x="165" y="95" width="42" height="19" rx="9.5" fill="#fff" stroke="#D8E6EE"/><text x="186" y="107.3" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7.2" font-weight="700" fill="#123B56">9:30 AM</text></g><g class="s3-sl1" style="transform-origin:232px 105px"><rect class="s3-sr1" x="211" y="95" width="42" height="19" rx="9.5" fill="#fff" stroke="#D8E6EE"/><text x="232" y="107.3" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7.2" font-weight="700" fill="#123B56">10:00 AM</text></g><g class="s3-sl2" style="transform-origin:278px 105px"><rect class="s3-sr2" x="257" y="95" width="42" height="19" rx="9.5" fill="#fff" stroke="#D8E6EE"/><text x="278" y="107.3" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7.2" font-weight="700" fill="#123B56">10:30 AM</text></g><circle class="s3-rip2" cx="232" cy="105" r="14" fill="none" stroke="#35A6A0" stroke-width="2"/><g class="s3-bar"><rect x="165" y="121" width="136" height="14" rx="7" fill="#0F7F79"/><circle cx="175" cy="128" r="4" fill="#fff"/><path d="M173.2 128.2 l1.4 1.4 l2.4 -2.8" fill="none" stroke="#0F7F79" stroke-width="1.3" stroke-linecap="round"/><text x="183" y="130.8" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="7.4" font-weight="700" fill="#fff">Appointment confirmed</text></g></g><g class="s3-cur"><path d="M0 0 L0 15 L4 11.4 L7 18 L9.8 16.8 L6.9 10.4 L12 10.4Z" fill="#123B56" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></g></g><g class="p3-uaB" style="transform-origin:95px 122px"><rect x="91.2" y="120" width="7.6" height="24" rx="3.8" fill="#5BAFA9"/><g class="p3-faB" style="transform-origin:95px 144px"><rect x="91.6" y="142" width="6.8" height="22" rx="3.4" fill="#5BAFA9"/><circle cx="95" cy="165" r="4.4" fill="#A86C47"/></g></g><rect x="68" y="112" width="8" height="94" rx="4" fill="#C3D8E3"/><rect x="72" y="162" width="52" height="7" rx="3.5" fill="#C3D8E3"/><rect x="96" y="152" width="40" height="11" rx="5.5" fill="#234E6B"/><rect x="125" y="158" width="11" height="42" rx="5" fill="#234E6B"/><ellipse cx="132" cy="201" rx="11" ry="4.5" fill="#1B3A52"/><g class="p3-body" style="transform-origin:102px 158px"><rect x="85" y="114" width="34" height="47" rx="14" fill="#7FC9C3"/><rect x="85" y="118" width="17" height="40" rx="8" fill="#5BAFA9" opacity=".55"/></g><rect x="100" y="102" width="8" height="16" rx="2" fill="#A86C47"/><g class="p3-head" style="transform-origin:104px 106px"><circle cx="96" cy="74" r="6.5" fill="#1E1A18"/><circle cx="91" cy="94" r="3.4" fill="#A86C47"/><circle cx="104" cy="92" r="15" fill="#A86C47"/><path d="M88.5 91 C88 72 120 72 119.5 91 C115 82 98 81 88.5 91Z" fill="#1E1A18"/><g class="p3-brow" style="transform-origin:110.5px 85px"><path d="M103.6 85.5 Q107 83.4 110.4 85.2" fill="none" stroke="#1E1A18" stroke-width="1.5" stroke-linecap="round"/><path d="M110.6 85.2 Q114 83.4 117.4 85.5" fill="none" stroke="#1E1A18" stroke-width="1.5" stroke-linecap="round"/></g><g class="p3-eyes" style="transform-origin:110.5px 91px"><ellipse cx="107" cy="91" rx="2.1" ry="2.9" fill="#2A1C16"/><ellipse cx="114" cy="91" rx="2.1" ry="2.9" fill="#2A1C16"/><circle cx="107.7" cy="89.8" r=".8" fill="#fff"/><circle cx="114.7" cy="89.8" r=".8" fill="#fff"/></g><circle cx="116" cy="97" r="3.2" fill="#F08A7A" opacity=".35"/><path d="M111 94 q2.2 3 0 4" fill="none" stroke="#00000022" stroke-width="1.1" stroke-linecap="round"/><g class="p3-ms" style="transform-origin:111px 100px"><path d="M106.5 100 Q111.5 104.5 116 100" fill="none" stroke="#7A2E2E" stroke-width="1.7" stroke-linecap="round"/></g><g class="p3-mo" style="transform-origin:111.5px 101px"><ellipse cx="111.5" cy="101" rx="3.6" ry="3.1" fill="#7A2E2E"/><ellipse cx="111.5" cy="102.4" rx="2.2" ry="1.2" fill="#E58C8C"/></g></g><g class="p3-uaF" style="transform-origin:112px 122px"><rect x="108.2" y="120" width="7.6" height="24" rx="3.8" fill="#7FC9C3"/><g class="p3-faF" style="transform-origin:112px 144px"><rect x="108.6" y="142" width="6.8" height="22" rx="3.4" fill="#7FC9C3"/><circle cx="112" cy="165" r="4.4" fill="#A86C47"/></g></g></g></svg></div>
+</div>
+</div>
+<div class="hw-stage hw-flip" data-step="4">
+<div class="hw-mid"><span class="hw-node" aria-hidden="true">4</span></div>
+<div class="hw-vis"><div class="hw-ui" role="img" aria-label="Illustration: a booking summary with patient details and a confirm button, then a booking confirmed message" style="position:relative"><div class="hw-uh"><span class="ic"><span class="ms" aria-hidden="true">how_to_reg</span></span>Complete your booking</div><span class="m-ok"><span class="ms" aria-hidden="true">check</span>Booking confirmed</span><div class="hw-ub">
+<div class="m-sum"><div class="m-row"><span class="ms" aria-hidden="true">cardiology</span>Speciality<b>Cardiology</b></div><div class="m-row"><span class="ms" aria-hidden="true">person</span>Doctor<b>Dr. Sample B</b></div><div class="m-row"><span class="ms" aria-hidden="true">schedule</span>Appointment<b>Tue · 10:00</b></div></div>
+<div class="m-field"><div class="m-input">Your name</div><div class="m-input">Email or phone</div></div>
+<div class="m-btn">Confirm booking<span class="ms" aria-hidden="true">arrow_forward</span></div>
+</div></div></div>
+<div class="hw-txt">
+<span class="hw-label">Step 4 of 6 · Booking</span>
+<h3>Complete your booking</h3>
+<p>Add your details and confirm. You then continue in the patient app.</p>
+<span class="hw-carry"><span class="ms" aria-hidden="true">check_circle</span>Tuesday · 10:00 slot</span>
+<div class="hw-scene sc4" data-dur="10500" role="img" aria-label="Animation: a patient types their details into a booking form on a laptop and confirms, and a booking-confirmed screen appears"><svg viewBox="42 4 318 214" aria-hidden="true"><g class="all"><ellipse cx="180" cy="206" rx="170" ry="5" fill="#123B56" opacity=".07"/><rect x="122" y="148" width="222" height="6" rx="3" fill="#D3E2EA"/><rect x="128" y="154" width="5" height="52" fill="#D3E2EA"/><rect x="330" y="154" width="5" height="52" fill="#D3E2EA"/><rect x="146" y="142" width="170" height="6" rx="3" fill="#AFC3CF"/><rect x="156" y="38" width="150" height="106" rx="9" fill="#173A52"/><rect x="318" y="134" width="18" height="14" rx="3" fill="#fff" stroke="#C4DAE6"/><path d="M327 134 C320 124 321 116 326 112 C330 120 330 126 327 134Z" fill="#3E9C8A"/><path d="M327 134 C334 126 340 122 343 116 C335 116 329 124 327 134Z" fill="#56B4A0"/><path d="M327 134 C322 128 314 126 312 120 C321 120 326 126 327 134Z" fill="#7FC9B8"/><clipPath id="sc4clip"><rect x="161" y="43" width="140" height="94" rx="4"/></clipPath><rect x="161" y="43" width="140" height="94" rx="4" fill="#F8FCFE"/><g clip-path="url(#sc4clip)"><rect x="161" y="43" width="140" height="17" fill="#fff"/><rect x="161" y="60" width="140" height="1" fill="#E3EDF3"/><circle cx="169" cy="51.5" r="3.5" fill="#35A6A0"/><g class="s4-hd"><text x="177" y="54.5" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="8.5" font-weight="700" fill="#123B56">Complete your booking</text></g><g class="s4-form"><g class="s4-sum"><rect x="165" y="63" width="132" height="13" rx="6.5" fill="#DDF3EF"/><text x="231" y="72" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="6.2" font-weight="700" fill="#0F7F79">Cardiology · Dr. Sample B · Tue 10:00</text></g><g class="s4-f1"><text x="165" y="84" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="5.8" font-weight="600" fill="#5B7487">Full name</text><rect x="165" y="86" width="132" height="14" rx="5" fill="#fff" stroke="#D8E6EE"/><text x="170" y="95.6" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="7.4" font-weight="600" fill="#123B56">Alex Patient</text><rect class="s4-cov1" x="168" y="88" width="62" height="10" fill="#fff"/><rect class="s4-car1" x="169" y="88.5" width="1" height="9" fill="#123B56"/></g><g class="s4-f2"><text x="165" y="107" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="5.8" font-weight="600" fill="#5B7487">Email</text><rect x="165" y="109" width="132" height="14" rx="5" fill="#fff" stroke="#D8E6EE"/><text x="170" y="118.6" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="7.4" font-weight="600" fill="#123B56">alex@example.com</text><rect class="s4-cov2" x="168" y="111" width="88" height="10" fill="#fff"/><rect class="s4-car2" x="169" y="111.5" width="1" height="9" fill="#123B56"/></g><g class="s4-btn" style="transform-origin:231px 131px"><rect x="165" y="125" width="132" height="12" rx="6" fill="#123B56"/><text x="231" y="133.4" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7.2" font-weight="700" fill="#fff">Confirm booking</text></g></g><g class="s4-ok" style="transform-origin:231px 88px"><rect x="161" y="60" width="140" height="77" fill="#F8FCFE"/><circle class="s4-burst" cx="231" cy="86" r="22" fill="none" stroke="#35A6A0" stroke-width="2"/><circle cx="231" cy="86" r="18" fill="#0F7F79"/><path class="s4-tick" d="M222 86.5 L228.5 93 L240.5 79" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="32"/><text x="231" y="119" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="9" font-weight="700" fill="#123B56">Booking confirmed</text><text x="231" y="129.5" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="6.4" font-weight="500" fill="#5B7487">Continue in the patient app</text><circle class="s4-cf0" cx="197" cy="68" r="2.6" fill="#35A6A0"/><circle class="s4-cf1" cx="263" cy="64" r="2.6" fill="#176A9A"/><circle class="s4-cf2" cx="207" cy="104" r="2.6" fill="#7FDCD5"/><circle class="s4-cf3" cx="265" cy="98" r="2.6" fill="#123B56"/><circle class="s4-cf4" cx="231" cy="52" r="2.6" fill="#35A6A0"/><circle class="s4-cf5" cx="191" cy="88" r="2.6" fill="#176A9A"/></g><g class="s4-cur"><path d="M0 0 L0 15 L4 11.4 L7 18 L9.8 16.8 L6.9 10.4 L12 10.4Z" fill="#123B56" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></g></g><g class="p4-uaB" style="transform-origin:95px 122px"><rect x="91.2" y="120" width="7.6" height="24" rx="3.8" fill="#0B2C42"/><g class="p4-faB" style="transform-origin:95px 144px"><rect x="91.6" y="142" width="6.8" height="22" rx="3.4" fill="#0B2C42"/><circle cx="95" cy="165" r="4.4" fill="#C08560"/></g></g><rect x="68" y="112" width="8" height="94" rx="4" fill="#C3D8E3"/><rect x="72" y="162" width="52" height="7" rx="3.5" fill="#C3D8E3"/><rect x="96" y="152" width="40" height="11" rx="5.5" fill="#3B6C8C"/><rect x="125" y="158" width="11" height="42" rx="5" fill="#3B6C8C"/><ellipse cx="132" cy="201" rx="11" ry="4.5" fill="#1B3A52"/><g class="p4-body" style="transform-origin:102px 158px"><rect x="85" y="114" width="34" height="47" rx="14" fill="#123B56"/><rect x="85" y="118" width="17" height="40" rx="8" fill="#0B2C42" opacity=".55"/></g><rect x="100" y="102" width="8" height="16" rx="2" fill="#C08560"/><g class="p4-head" style="transform-origin:104px 106px"><circle cx="91" cy="94" r="3.4" fill="#C08560"/><circle cx="104" cy="92" r="15" fill="#C08560"/><path d="M88.5 91 C88 72 120 72 119.5 91 C115 82 98 81 88.5 91Z" fill="#1E1A18"/><g class="p4-brow" style="transform-origin:110.5px 85px"><path d="M103.6 85.5 Q107 83.4 110.4 85.2" fill="none" stroke="#1E1A18" stroke-width="1.5" stroke-linecap="round"/><path d="M110.6 85.2 Q114 83.4 117.4 85.5" fill="none" stroke="#1E1A18" stroke-width="1.5" stroke-linecap="round"/></g><g class="p4-eyes" style="transform-origin:110.5px 91px"><ellipse cx="107" cy="91" rx="2.1" ry="2.9" fill="#2A1C16"/><ellipse cx="114" cy="91" rx="2.1" ry="2.9" fill="#2A1C16"/><circle cx="107.7" cy="89.8" r=".8" fill="#fff"/><circle cx="114.7" cy="89.8" r=".8" fill="#fff"/></g><circle cx="116" cy="97" r="3.2" fill="#F08A7A" opacity=".35"/><path d="M111 94 q2.2 3 0 4" fill="none" stroke="#00000022" stroke-width="1.1" stroke-linecap="round"/><g class="p4-ms" style="transform-origin:111px 100px"><path d="M106.5 100 Q111.5 104.5 116 100" fill="none" stroke="#7A2E2E" stroke-width="1.7" stroke-linecap="round"/></g><g class="p4-mo" style="transform-origin:111.5px 101px"><ellipse cx="111.5" cy="101" rx="3.6" ry="3.1" fill="#7A2E2E"/><ellipse cx="111.5" cy="102.4" rx="2.2" ry="1.2" fill="#E58C8C"/></g></g><g class="p4-uaF" style="transform-origin:112px 122px"><rect x="108.2" y="120" width="7.6" height="24" rx="3.8" fill="#123B56"/><g class="p4-faF" style="transform-origin:112px 144px"><rect x="108.6" y="142" width="6.8" height="22" rx="3.4" fill="#123B56"/><circle cx="112" cy="165" r="4.4" fill="#C08560"/></g></g></g></svg></div>
+</div>
+</div>
+<div class="hw-stage" data-step="5">
+<div class="hw-mid"><span class="hw-node" aria-hidden="true">5</span></div>
+<div class="hw-vis"><div class="hw-call" role="img" aria-label="Illustration: a secure video consultation with live video, chat, a shared file and call controls"><div class="stage2"><svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="160" cy="88" r="36" fill="rgba(255,255,255,.2)"/><path d="M62 220C70 160 112 138 160 138C208 138 250 160 258 220Z" fill="rgba(255,255,255,.15)"/><path d="M138 142L160 182L182 142" fill="none" stroke="rgba(127,220,213,.55)" stroke-width="5" stroke-linejoin="round"/></svg><span class="live">Live consultation</span><span class="pipm"><svg viewBox="0 0 70 88" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="35" cy="36" r="13" fill="rgba(255,255,255,.3)"/><path d="M8 88C10 66 22 58 35 58C48 58 60 66 62 88Z" fill="rgba(255,255,255,.24)"/></svg></span><span class="who2">Dr. Sample B</span><span class="filechip"><span class="ms" aria-hidden="true">attach_file</span>report.pdf shared</span><span class="bub">Please share your latest report.</span>
+<div class="bar"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="c"><span class="ms" aria-hidden="true">mic</span></span><span class="c"><span class="ms" aria-hidden="true">videocam</span></span><span class="c"><span class="ms" aria-hidden="true">present_to_all</span></span><span class="c"><span class="ms" aria-hidden="true">chat</span></span><span class="c end"><span class="ms" aria-hidden="true">call_end</span></span></div></div></div></div>
+<div class="hw-txt">
+<span class="hw-label">Step 5 of 6 · Consultation</span>
+<h3>Connect securely with your doctor</h3>
+<p>Join by video or audio, chat and share documents.</p>
+<span class="hw-carry"><span class="ms" aria-hidden="true">check_circle</span>Booking confirmed</span>
+<div class="hw-scene sc5" data-dur="11500" role="img" aria-label="Animation: a patient connects to a secure video consultation, the doctor speaks and gestures, and the patient shares a report file with the doctor"><svg viewBox="42 4 318 214" aria-hidden="true"><g class="all"><ellipse cx="180" cy="206" rx="170" ry="5" fill="#123B56" opacity=".07"/><rect x="122" y="148" width="222" height="6" rx="3" fill="#D3E2EA"/><rect x="128" y="154" width="5" height="52" fill="#D3E2EA"/><rect x="330" y="154" width="5" height="52" fill="#D3E2EA"/><rect x="146" y="142" width="170" height="6" rx="3" fill="#AFC3CF"/><rect x="156" y="38" width="150" height="106" rx="9" fill="#173A52"/><clipPath id="sc5clip"><rect x="161" y="43" width="140" height="94" rx="4"/></clipPath><rect x="161" y="43" width="140" height="94" rx="4" fill="#F8FCFE"/><g clip-path="url(#sc5clip)"><g class="s5-vid"><defs><linearGradient id="s5bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4F3FA"/><stop offset="1" stop-color="#BFDDEB"/></linearGradient></defs><rect x="161" y="43" width="140" height="94" fill="url(#s5bg)"/><rect x="168" y="58" width="22" height="3" rx="1.5" fill="#B7D3E0"/><rect x="168" y="65" width="14" height="3" rx="1.5" fill="#B7D3E0"/><rect x="274" y="56" width="22" height="26" rx="3" fill="#D3E6EF"/><path d="M285 82 v-8 M280 78 c0-6 10-6 10 0" fill="none" stroke="#9FBFCF" stroke-width="1.4"/><path d="M176 140 C176 113 202 106 231 106 C260 106 286 113 286 140Z" fill="#fff" stroke="#B9D2DE"/><path d="M221 106 L231 122 L241 106Z" fill="#35A6A0"/><path d="M218 109 C214 126 244 128 246 112" fill="none" stroke="#176A9A" stroke-width="1.6" stroke-linecap="round"/><circle cx="246" cy="112" r="2.4" fill="#176A9A"/><g class="s5-bga" style="transform-origin:270px 118px"><rect x="266" y="112" width="8" height="26" rx="4" fill="#fff" stroke="#B9D2DE"/><circle cx="270" cy="110" r="4.6" fill="#C08560"/></g><g class="s5-bh" style="transform-origin:231px 100px"><rect x="226" y="96" width="10" height="13" rx="3" fill="#B87A56"/><circle cx="231" cy="83" r="17.5" fill="#C08560"/><circle cx="213.5" cy="85" r="3.6" fill="#C08560"/><circle cx="248.5" cy="85" r="3.6" fill="#C08560"/><path d="M213 82 C212 62 250 62 249 82 C245 72 218 72 213 82Z" fill="#2A2420"/><g class="s5-bb" ><path d="M219.5 77 Q224 74.5 228.5 77" fill="none" stroke="#2A2420" stroke-width="1.7" stroke-linecap="round"/><path d="M233.5 77 Q238 74.5 242.5 77" fill="none" stroke="#2A2420" stroke-width="1.7" stroke-linecap="round"/></g><g class="s5-be" style="transform-origin:231px 82px"><ellipse cx="224.5" cy="82.5" rx="2.4" ry="3.2" fill="#2A1C16"/><ellipse cx="237.5" cy="82.5" rx="2.4" ry="3.2" fill="#2A1C16"/><circle cx="225.3" cy="81.3" r=".9" fill="#fff"/><circle cx="238.3" cy="81.3" r=".9" fill="#fff"/></g><circle cx="220" cy="90" r="3.6" fill="#F08A7A" opacity=".3"/><circle cx="242" cy="90" r="3.6" fill="#F08A7A" opacity=".3"/><path d="M231 85 q2 3 0 5" fill="none" stroke="#00000022" stroke-width="1.2" stroke-linecap="round"/><g class="s5-bs" style="transform-origin:231px 94px"><path d="M225.5 94 Q231 99.5 236.5 94" fill="none" stroke="#7A2E2E" stroke-width="1.9" stroke-linecap="round"/></g><g class="s5-bm" style="transform-origin:231px 95px"><ellipse cx="231" cy="95.5" rx="4.4" ry="3.6" fill="#7A2E2E"/><ellipse cx="231" cy="97" rx="2.6" ry="1.3" fill="#E58C8C"/></g></g></g><g class="s5-live"><rect x="165" y="47" width="30" height="11" rx="5.5" fill="#123B56" opacity=".78"/><circle class="s5-dot" cx="172" cy="52.5" r="2.2" fill="#FF6B6B"/><text x="177" y="55.2" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="6.2" font-weight="700" fill="#fff">Live</text></g><g class="s5-sec"><rect x="258" y="47" width="39" height="11" rx="5.5" fill="#123B56" opacity=".78"/><rect x="263" y="52.4" width="4.6" height="3.8" rx=".8" fill="#7FDCD5"/><path d="M264.2 52.4 v-1 a1.1 1.1 0 0 1 2.2 0 v1" fill="none" stroke="#7FDCD5" stroke-width=".9"/><text x="270" y="55.2" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="6.2" font-weight="700" fill="#fff">Secure</text></g><g class="s5-tag"><rect x="165" y="100" width="60" height="12" rx="6" fill="#123B56" opacity=".78"/><text x="171" y="108.4" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="6.4" font-weight="700" fill="#fff">Dr. Sample B</text><rect class="s5-eq0" x="214.0" y="103" width="2" height="6" rx="1" fill="#7FDCD5" style="transform-origin:215.0px 109px"/><rect class="s5-eq1" x="217.4" y="103" width="2" height="6" rx="1" fill="#7FDCD5" style="transform-origin:218.4px 109px"/><rect class="s5-eq2" x="220.8" y="103" width="2" height="6" rx="1" fill="#7FDCD5" style="transform-origin:221.8px 109px"/></g><g class="s5-pip"><rect x="262" y="88" width="35" height="26" rx="5" fill="#E4F3FA" stroke="#fff" stroke-width="1.5"/><circle cx="279" cy="98" r="5.2" fill="#E7B999"/><path d="M279 91.5 C274 91.5 273 98 275 100 C277 96 282 96 284 100 C286 97 285 91.5 279 91.5Z" fill="#5A3A28"/><path d="M269 114 C270 106 274 104 279 104 C284 104 288 106 289 114Z" fill="#176A9A"/><circle class="s5-pipr" cx="279" cy="101" r="14" fill="none" stroke="#35A6A0" stroke-width="1.6" opacity="0"/></g><rect x="181" y="121" width="100" height="14" rx="7" fill="#123B56" opacity=".82"/><g class="s5-cb0" style="transform-origin:192px 128px"><circle cx="192" cy="128" r="4.8" fill="#fff" opacity=".92"/></g><g class="s5-cb1" style="transform-origin:206px 128px"><circle cx="206" cy="128" r="4.8" fill="#fff" opacity=".92"/></g><g class="s5-cb2" style="transform-origin:220px 128px"><circle cx="220" cy="128" r="4.8" fill="#fff" opacity=".92"/></g><g class="s5-cb3" style="transform-origin:234px 128px"><circle cx="234" cy="128" r="4.8" fill="#fff" opacity=".92"/></g><g class="s5-cb4" style="transform-origin:250px 128px"><circle cx="250" cy="128" r="4.8" fill="#fff" opacity=".92"/></g><rect x="190.8" y="125" width="2.4" height="4.2" rx="1.2" fill="#123B56"/><rect x="203.2" y="126" width="4" height="4" rx=".8" fill="#123B56"/><path d="M207.4 127 l2 -1.2 v4.4 l-2 -1.2z" fill="#123B56"/><rect x="217.4" y="126" width="5.2" height="3.6" rx=".6" fill="none" stroke="#123B56" stroke-width=".9"/><path d="M231.4 129.4 v-4.2 h5.2 v3 h-2.6 l-1.4 1.2z" fill="#123B56"/><path d="M248 130 a1.6 1.6 0 0 0 3.2 0 v-4.2 a1.1 1.1 0 0 0 -2.2 0 v3.6" fill="none" stroke="#123B56" stroke-width=".9"/><g class="s5-file" style="transform-origin:232px 108px"><rect x="186" y="97" width="92" height="22" rx="8" fill="#fff" stroke="#D8E6EE"/><rect x="192" y="101" width="12" height="14" rx="2" fill="#E5484D"/><text x="198" y="110" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="4.6" font-weight="800" fill="#fff">PDF</text><text x="209" y="106.4" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="7.2" font-weight="700" fill="#123B56">report.pdf</text><rect x="209" y="111" width="62" height="3" rx="1.5" fill="#E3EDF3"/><rect class="s5-prog" x="209" y="111" width="62" height="3" rx="1.5" fill="#35A6A0"/><g class="s5-done"><circle cx="268" cy="104" r="5" fill="#35A6A0"/><path d="M265.9 104.5 L267.5 105.8 L270.3 102.3" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></g></g><g class="s5-conn"><rect x="161" y="43" width="140" height="94" fill="#EAF5FA"/><circle cx="231" cy="84" r="11" fill="none" stroke="#C4DAE6" stroke-width="3"/><circle class="s5-spin" cx="231" cy="84" r="11" fill="none" stroke="#35A6A0" stroke-width="3" stroke-linecap="round" stroke-dasharray="20 50" style="transform-origin:231px 84px"/><text x="231" y="111" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="8" font-weight="700" fill="#123B56">Connecting securely…</text><text x="231" y="121" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="6.2" font-weight="500" fill="#5B7487">Your session is protected</text></g><g class="s5-cur"><path d="M0 0 L0 15 L4 11.4 L7 18 L9.8 16.8 L6.9 10.4 L12 10.4Z" fill="#123B56" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></g></g><g class="p5-uaB" style="transform-origin:95px 122px"><rect x="91.2" y="120" width="7.6" height="24" rx="3.8" fill="#115378"/><g class="p5-faB" style="transform-origin:95px 144px"><rect x="91.6" y="142" width="6.8" height="22" rx="3.4" fill="#115378"/><circle cx="95" cy="165" r="4.4" fill="#E7B999"/></g></g><rect x="68" y="112" width="8" height="94" rx="4" fill="#C3D8E3"/><rect x="72" y="162" width="52" height="7" rx="3.5" fill="#C3D8E3"/><rect x="96" y="152" width="40" height="11" rx="5.5" fill="#234E6B"/><rect x="125" y="158" width="11" height="42" rx="5" fill="#234E6B"/><ellipse cx="132" cy="201" rx="11" ry="4.5" fill="#1B3A52"/><g class="p5-body" style="transform-origin:102px 158px"><rect x="85" y="114" width="34" height="47" rx="14" fill="#176A9A"/><rect x="85" y="118" width="17" height="40" rx="8" fill="#115378" opacity=".55"/></g><rect x="100" y="102" width="8" height="16" rx="2" fill="#E7B999"/><g class="p5-head" style="transform-origin:104px 106px"><path d="M87 108 C82 88 90 71 104 71 C118 71 124 88 120 108 Z" fill="#5A3A28" transform="translate(-2 0)"/><circle cx="91" cy="94" r="3.4" fill="#E7B999"/><circle cx="104" cy="92" r="15" fill="#E7B999"/><path d="M88.5 91 C88 72 120 72 119.5 91 C115 82 98 81 88.5 91Z" fill="#5A3A28"/><g class="p5-brow" style="transform-origin:110.5px 85px"><path d="M103.6 85.5 Q107 83.4 110.4 85.2" fill="none" stroke="#5A3A28" stroke-width="1.5" stroke-linecap="round"/><path d="M110.6 85.2 Q114 83.4 117.4 85.5" fill="none" stroke="#5A3A28" stroke-width="1.5" stroke-linecap="round"/></g><g class="p5-eyes" style="transform-origin:110.5px 91px"><ellipse cx="107" cy="91" rx="2.1" ry="2.9" fill="#2A1C16"/><ellipse cx="114" cy="91" rx="2.1" ry="2.9" fill="#2A1C16"/><circle cx="107.7" cy="89.8" r=".8" fill="#fff"/><circle cx="114.7" cy="89.8" r=".8" fill="#fff"/></g><circle cx="116" cy="97" r="3.2" fill="#F08A7A" opacity=".35"/><path d="M111 94 q2.2 3 0 4" fill="none" stroke="#00000022" stroke-width="1.1" stroke-linecap="round"/><g class="p5-ms" style="transform-origin:111px 100px"><path d="M106.5 100 Q111.5 104.5 116 100" fill="none" stroke="#7A2E2E" stroke-width="1.7" stroke-linecap="round"/></g><g class="p5-mo" style="transform-origin:111.5px 101px"><ellipse cx="111.5" cy="101" rx="3.6" ry="3.1" fill="#7A2E2E"/><ellipse cx="111.5" cy="102.4" rx="2.2" ry="1.2" fill="#E58C8C"/></g><path d="M90 89 C89 68 120 68 119 89" fill="none" stroke="#123B56" stroke-width="2.6" stroke-linecap="round"/><circle cx="91" cy="95" r="4.6" fill="#123B56"/><path d="M91 99 Q95 111 108 107" fill="none" stroke="#123B56" stroke-width="1.6" stroke-linecap="round"/><circle cx="108.5" cy="107" r="2.2" fill="#123B56"/></g><g class="p5-uaF" style="transform-origin:112px 122px"><rect x="108.2" y="120" width="7.6" height="24" rx="3.8" fill="#176A9A"/><g class="p5-faF" style="transform-origin:112px 144px"><rect x="108.6" y="142" width="6.8" height="22" rx="3.4" fill="#176A9A"/><circle cx="112" cy="165" r="4.4" fill="#E7B999"/></g></g></g></svg></div>
+</div>
+</div>
+<div class="hw-stage hw-flip" data-step="6">
+<div class="hw-mid"><span class="hw-node" aria-hidden="true">6</span></div>
+<div class="hw-vis"><div class="hw-ui" role="img" aria-label="Illustration: a digital consultation report with patient details, summary and a download button"><div class="m-paper"><div class="m-ph"><b>Consultation report</b><span class="m-pdf">PDF</span></div>
+<div class="m-meta"><span>Patient<b>Sample</b></span><span>Doctor<b>Dr. Sample B</b></span><span>Speciality<b>Cardiology</b></span></div>
+<div class="m-sec">Summary</div><div class="m-line" style="width:100%;--n:0"></div><div class="m-line" style="width:92%;--n:1"></div><div class="m-line" style="width:64%;--n:2"></div><div class="m-sec">Recommendations</div><div class="m-line" style="width:88%;--n:0"></div><div class="m-line" style="width:72%;--n:1"></div>
+<div class="m-dl"><span class="ms" aria-hidden="true">download</span>Download PDF</div></div></div></div>
+<div class="hw-txt">
+<span class="hw-label">Step 6 of 6 · Report</span>
+<h3>Receive consultation documentation</h3>
+<p>Get a digital report of your consultation to keep.</p>
+<span class="hw-carry"><span class="ms" aria-hidden="true">check_circle</span>Consultation complete</span>
+<div class="hw-scene sc6" data-dur="11000" role="img" aria-label="Animation: a doctor presents the consultation report; it is generated on the patient's screen, completed, and downloaded as a PDF"><svg viewBox="42 4 318 214" aria-hidden="true"><g class="all"><ellipse cx="180" cy="206" rx="170" ry="5" fill="#123B56" opacity=".07"/><rect x="122" y="148" width="222" height="6" rx="3" fill="#D3E2EA"/><rect x="128" y="154" width="5" height="52" fill="#D3E2EA"/><rect x="330" y="154" width="5" height="52" fill="#D3E2EA"/><rect x="146" y="142" width="170" height="6" rx="3" fill="#AFC3CF"/><rect x="156" y="38" width="150" height="106" rx="9" fill="#173A52"/><clipPath id="sc6clip"><rect x="161" y="43" width="140" height="94" rx="4"/></clipPath><rect x="161" y="43" width="140" height="94" rx="4" fill="#F8FCFE"/><g clip-path="url(#sc6clip)"><rect x="161" y="43" width="140" height="17" fill="#fff"/><rect x="161" y="60" width="140" height="1" fill="#E3EDF3"/><circle cx="169" cy="51.5" r="3.5" fill="#35A6A0"/><g class="s6-hd"><text x="177" y="54.5" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="8.5" font-weight="700" fill="#123B56">Consultation report</text></g><g class="s6-pdf" style="transform-origin:284px 51.5px"><rect x="270" y="46" width="26" height="11" rx="3" fill="#E5484D"/><text x="283" y="54.2" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="6.4" font-weight="800" fill="#fff">PDF</text></g><g class="s6-gen"><rect x="161" y="61" width="140" height="76" fill="#F8FCFE"/><rect x="214" y="68" width="34" height="22" rx="4" fill="#fff" stroke="#C4DAE6"/><rect x="219" y="74" width="24" height="2.4" rx="1.2" fill="#C9DCE6"/><rect x="219" y="79" width="18" height="2.4" rx="1.2" fill="#C9DCE6"/><rect x="219" y="84" width="22" height="2.4" rx="1.2" fill="#C9DCE6"/><text x="231" y="106" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="8" font-weight="700" fill="#123B56">Generating your report…</text><rect x="187" y="113" width="88" height="6" rx="3" fill="#E3EDF3"/><rect class="s6-pg" x="187" y="113" width="88" height="6" rx="3" fill="#35A6A0"/></g><g class="s6-doc"><g><text x="165" y="70" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="5.6" font-weight="600" fill="#7A90A0">Patient</text><text x="165" y="77" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="6.8" font-weight="700" fill="#123B56">Sample</text><text x="207" y="70" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="5.6" font-weight="600" fill="#7A90A0">Doctor</text><text x="207" y="77" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="6.8" font-weight="700" fill="#123B56">Dr. Sample B</text><text x="264" y="70" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="5.6" font-weight="600" fill="#7A90A0">Date</text><text x="264" y="77" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="6.8" font-weight="700" fill="#123B56">12 Nov</text></g><text x="165" y="86" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="5.6" font-weight="800" fill="#0F7F79">SUMMARY</text><rect class="s6-l0" x="165" y="89" width="128" height="3.2" rx="1.6" fill="#C9DCE6" style="transform-origin:165px 90.6px"/><rect class="s6-l1" x="165" y="95" width="112" height="3.2" rx="1.6" fill="#C9DCE6" style="transform-origin:165px 96.6px"/><rect class="s6-l2" x="165" y="101" width="84" height="3.2" rx="1.6" fill="#C9DCE6" style="transform-origin:165px 102.6px"/><text x="165" y="111" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="5.6" font-weight="800" fill="#0F7F79">RECOMMENDATIONS</text><rect class="s6-l3" x="165" y="114" width="120" height="3.2" rx="1.6" fill="#C9DCE6" style="transform-origin:165px 115.6px"/><rect class="s6-l4" x="165" y="120" width="96" height="3.2" rx="1.6" fill="#C9DCE6" style="transform-origin:165px 121.6px"/></g><g class="s6-dl" style="transform-origin:231px 131px"><rect class="s6-dlr" x="165" y="125" width="132" height="12" rx="6" fill="#123B56"/><g class="s6-arrow"><path d="M205 128 v6 M202.4 131.4 l2.6 2.8 l2.6 -2.8" fill="none" stroke="#7FDCD5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></g><text x="213" y="133.4" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="7.2" font-weight="700" fill="#fff">Download PDF</text></g><g class="s6-toast"><rect x="181" y="106" width="100" height="14" rx="7" fill="#0F7F79"/><circle cx="191" cy="113" r="4" fill="#fff"/><path d="M189.2 113.2 l1.4 1.4 l2.4 -2.8" fill="none" stroke="#0F7F79" stroke-width="1.3" stroke-linecap="round"/><text x="198" y="115.8" text-anchor="start" font-family="Inter,Arial,sans-serif" font-size="7.2" font-weight="700" fill="#fff">Saved to your device</text></g><g class="s6-cur"><path d="M0 0 L0 15 L4 11.4 L7 18 L9.8 16.8 L6.9 10.4 L12 10.4Z" fill="#123B56" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></g></g><g class="d6-uaB" style="transform-origin:347px 125px"><rect x="343.2" y="123" width="7.6" height="24" rx="3.8" fill="#DCE9F0"/><g class="d6-faB" style="transform-origin:347px 147px"><rect x="343.6" y="145" width="6.8" height="22" rx="3.4" fill="#DCE9F0"/><circle cx="347" cy="168" r="4.4" fill="#E7B999"/></g></g><rect x="317" y="157" width="11" height="42" rx="5" fill="#234E6B"/><ellipse cx="320.5" cy="202" rx="8.5" ry="4" fill="#1B3A52"/><rect x="334" y="157" width="11" height="42" rx="5" fill="#234E6B"/><ellipse cx="337.5" cy="202" rx="8.5" ry="4" fill="#1B3A52"/><g class="d6-body" style="transform-origin:331px 159px"><rect x="314" y="117" width="34" height="45" rx="14" fill="#FFFFFF"/><rect x="331" y="121" width="17" height="38" rx="8" fill="#DCE9F0" opacity=".55"/><path d="M325 117 L330.5 133 L337 117" fill="#35A6A0"/><path d="M324 120 C320 143 339 147 340 131" fill="none" stroke="#176A9A" stroke-width="1.6" stroke-linecap="round"/><circle cx="340" cy="131" r="2.4" fill="#176A9A"/><rect x="321" y="141" width="7" height="4.5" rx="1.2" fill="#35A6A0"/></g><rect x="326" y="111" width="8" height="10" rx="2" fill="#E7B999"/><g class="d6-head" style="transform-origin:330px 115px"><circle cx="343" cy="103" r="3.4" fill="#E7B999"/><circle cx="330" cy="101" r="15" fill="#E7B999"/><path d="M314.5 100 C314 81 346 81 345.5 100 C341 91 324 90 314.5 100Z" fill="#5A3A28"/><g class="d6-brow" style="transform-origin:323.5px 94px"><path d="M323.6 94.5 Q327 92.4 330.4 94.2" fill="none" stroke="#5A3A28" stroke-width="1.5" stroke-linecap="round"/><path d="M316.6 94.2 Q320 92.4 323.4 94.5" fill="none" stroke="#5A3A28" stroke-width="1.5" stroke-linecap="round"/></g><g class="d6-eyes" style="transform-origin:323.5px 100px"><ellipse cx="327" cy="100" rx="2.1" ry="2.9" fill="#2A1C16"/><ellipse cx="320" cy="100" rx="2.1" ry="2.9" fill="#2A1C16"/><circle cx="327.7" cy="98.8" r=".8" fill="#fff"/><circle cx="320.7" cy="98.8" r=".8" fill="#fff"/></g><circle cx="318" cy="106" r="3.2" fill="#F08A7A" opacity=".35"/><path d="M323 103 q-2.2 3 0 4" fill="none" stroke="#00000022" stroke-width="1.1" stroke-linecap="round"/><g class="d6-ms" style="transform-origin:323px 109px"><path d="M327.5 109 Q322.5 113.5 318 109" fill="none" stroke="#7A2E2E" stroke-width="1.7" stroke-linecap="round"/></g><g class="d6-mo" style="transform-origin:322.5px 110px"><ellipse cx="322.5" cy="110" rx="3.6" ry="3.1" fill="#7A2E2E"/><ellipse cx="322.5" cy="111.4" rx="2.2" ry="1.2" fill="#E58C8C"/></g></g><g class="d6-uaF" style="transform-origin:315px 125px"><rect x="311.2" y="123" width="7.6" height="24" rx="3.8" fill="#FFFFFF"/><g class="d6-faF" style="transform-origin:315px 147px"><rect x="311.6" y="145" width="6.8" height="22" rx="3.4" fill="#FFFFFF"/><circle cx="315" cy="168" r="4.4" fill="#E7B999"/></g></g><g class="p6-uaB" style="transform-origin:95px 122px"><rect x="91.2" y="120" width="7.6" height="24" rx="3.8" fill="#2C8C86"/><g class="p6-faB" style="transform-origin:95px 144px"><rect x="91.6" y="142" width="6.8" height="22" rx="3.4" fill="#2C8C86"/><circle cx="95" cy="165" r="4.4" fill="#C08560"/></g></g><rect x="68" y="112" width="8" height="94" rx="4" fill="#C3D8E3"/><rect x="72" y="162" width="52" height="7" rx="3.5" fill="#C3D8E3"/><rect x="96" y="152" width="40" height="11" rx="5.5" fill="#234E6B"/><rect x="125" y="158" width="11" height="42" rx="5" fill="#234E6B"/><ellipse cx="132" cy="201" rx="11" ry="4.5" fill="#1B3A52"/><g class="p6-body" style="transform-origin:102px 158px"><rect x="85" y="114" width="34" height="47" rx="14" fill="#35A6A0"/><rect x="85" y="118" width="17" height="40" rx="8" fill="#2C8C86" opacity=".55"/></g><rect x="100" y="102" width="8" height="16" rx="2" fill="#C08560"/><g class="p6-head" style="transform-origin:104px 106px"><circle cx="96" cy="74" r="6.5" fill="#2A2420"/><circle cx="91" cy="94" r="3.4" fill="#C08560"/><circle cx="104" cy="92" r="15" fill="#C08560"/><path d="M88.5 91 C88 72 120 72 119.5 91 C115 82 98 81 88.5 91Z" fill="#2A2420"/><g class="p6-brow" style="transform-origin:110.5px 85px"><path d="M103.6 85.5 Q107 83.4 110.4 85.2" fill="none" stroke="#2A2420" stroke-width="1.5" stroke-linecap="round"/><path d="M110.6 85.2 Q114 83.4 117.4 85.5" fill="none" stroke="#2A2420" stroke-width="1.5" stroke-linecap="round"/></g><g class="p6-eyes" style="transform-origin:110.5px 91px"><ellipse cx="107" cy="91" rx="2.1" ry="2.9" fill="#2A1C16"/><ellipse cx="114" cy="91" rx="2.1" ry="2.9" fill="#2A1C16"/><circle cx="107.7" cy="89.8" r=".8" fill="#fff"/><circle cx="114.7" cy="89.8" r=".8" fill="#fff"/></g><circle cx="116" cy="97" r="3.2" fill="#F08A7A" opacity=".35"/><path d="M111 94 q2.2 3 0 4" fill="none" stroke="#00000022" stroke-width="1.1" stroke-linecap="round"/><g class="p6-ms" style="transform-origin:111px 100px"><path d="M106.5 100 Q111.5 104.5 116 100" fill="none" stroke="#7A2E2E" stroke-width="1.7" stroke-linecap="round"/></g><g class="p6-mo" style="transform-origin:111.5px 101px"><ellipse cx="111.5" cy="101" rx="3.6" ry="3.1" fill="#7A2E2E"/><ellipse cx="111.5" cy="102.4" rx="2.2" ry="1.2" fill="#E58C8C"/></g></g><g class="p6-uaF" style="transform-origin:112px 122px"><rect x="108.2" y="120" width="7.6" height="24" rx="3.8" fill="#35A6A0"/><g class="p6-faF" style="transform-origin:112px 144px"><rect x="108.6" y="142" width="6.8" height="22" rx="3.4" fill="#35A6A0"/><circle cx="112" cy="165" r="4.4" fill="#C08560"/></g></g></g></svg></div>
+</div>
+</div>
+</div>
+<p class="hw-note">Illustrative interfaces with sample data. Doctors, dates and times are placeholders.</p>
+</div>
+</section>
+
+<!-- 5. SPECIALITIES -->
+<section class="sect" id="specialities">
+<div class="sp-bg" aria-hidden="true">
+<video class="sp-video" muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" poster="images/home2/specialities-poster.webp">
+<source src="images/home2/specialities.webm" type="video/webm">
+<source src="images/home2/specialities.mp4" type="video/mp4">
+</video>
+</div>
+<div class="wrap">
+<span class="eyebrow">Specialities</span>
+<h2 class="h2" style="max-width:620px">Find the specialist who fits your question.</h2>
+<div class="spec-g">
+@for (sp of specTiles(); track sp.id; let i = $index) {
+<a routerLink="/doctors" class="sp" [class.sp-big]="i === 0">
+<span class="ic"><span class="ms" aria-hidden="true">{{ iconFor(sp.name) }}</span></span>
+<h3>{{ sp.name }}</h3>
+<span class="go">Explore <span class="ms" aria-hidden="true">arrow_forward</span></span>
+</a>
+}
+</div>
+<div class="spec-foot"><a class="btn btn-line" routerLink="/doctors">Browse all specialities <span class="ms" aria-hidden="true">arrow_forward</span></a></div>
+</div>
+</section>
+
+<!-- 6. CONSULTATION ROOM -->
+<section class="sect room on-dark" id="room">
+<div class="wrap">
+<div class="room-top">
+<div class="rm-intro">
+<span class="eyebrow">The consultation room</span>
+<h2 class="h2">Everything for your consultation, in one secure room.</h2>
+<p class="lead">A calm, private space built around the conversation between you and your specialist, with your questions and your medical information close at hand.</p>
+<ul class="rm-hi">
+<li><span class="hi"><span class="ms" aria-hidden="true">dashboard_customize</span></span><span><b>Everything in one place</b><span class="d">The conversation, your notes and your records stay together, so nothing gets lost between steps.</span></span></li>
+<li><span class="hi"><span class="ms" aria-hidden="true">center_focus_strong</span></span><span><b>Focused on the conversation</b><span class="d">A distraction-free layout that keeps the attention on you and your specialist.</span></span></li>
+<li><span class="hi"><span class="ms" aria-hidden="true">touch_app</span></span><span><b>Simple for everyone</b><span class="d">Clear controls and one familiar layout, whatever your experience with technology.</span></span></li>
+</ul>
+</div>
+<div class="rm-demo">
+<div class="rm-ui" role="group" aria-label="Interactive preview of the consultation room. Illustrative interface, not a real session.">
+<div class="rm-bar"><span class="rm-lock"><span class="ms" aria-hidden="true">lock</span></span><b>Second opinion consultation</b><span class="rm-live">Live</span><span class="rm-time">12:48</span><span class="rm-net" aria-hidden="true"><span class="ms">signal_cellular_alt</span>Good connection</span></div>
+<div class="rm-body">
+<div class="rm-stage">
+<div class="rm-tile rm-main">
+<svg class="rm-ill" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration: a woman doctor in a white coat, smiling and speaking to the patient">
+<defs>
+<linearGradient id="dBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9F4F8"/><stop offset="1" stop-color="#B9D5E3"/></linearGradient>
+<linearGradient id="dCoat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D6E4EC"/></linearGradient>
+<linearGradient id="dScrub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46C2BA"/><stop offset="1" stop-color="#23847F"/></linearGradient>
+<linearGradient id="dSkin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#CF946D"/><stop offset="1" stop-color="#B27650"/></linearGradient>
+<linearGradient id="dNeck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8F5B3C"/><stop offset=".35" stop-color="#B27650"/><stop offset="1" stop-color="#BE8460"/></linearGradient>
+<linearGradient id="dHair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#43312C"/><stop offset="1" stop-color="#1C1412"/></linearGradient>
+<radialGradient id="dGlow" cx=".25" cy=".35" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="dShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5A2E18" stop-opacity="0"/><stop offset="1" stop-color="#5A2E18" stop-opacity=".22"/></linearGradient>
+<filter id="dBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2"/></filter>
+<filter id="dBlur2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+<clipPath id="dClip"><rect width="640" height="400"/></clipPath>
+</defs>
+<g clip-path="url(#dClip)">
+<rect width="640" height="400" fill="url(#dBg)"/>
+<ellipse cx="120" cy="120" rx="170" ry="130" fill="url(#dGlow)" filter="url(#dBlur2)"/>
+<g filter="url(#dBlur)" opacity=".92">
+<rect x="34" y="36" width="150" height="190" rx="10" fill="#F8FCFE"/><rect x="46" y="48" width="126" height="166" rx="5" fill="#CFE8F4"/><path d="M46 170 C80 150 118 160 172 140 L172 214 L46 214Z" fill="#CBEBDF"/><rect x="106" y="48" width="6" height="166" fill="#F8FCFE"/><rect x="46" y="126" width="126" height="6" fill="#F8FCFE"/>
+<rect x="470" y="46" width="132" height="214" rx="8" fill="#A9C9D9" opacity=".7"/>
+<rect x="470" y="112" width="132" height="5" fill="#8FB3C6" opacity=".8"/><rect x="470" y="178" width="132" height="5" fill="#8FB3C6" opacity=".8"/>
+<rect x="482" y="68" width="14" height="44" rx="2" fill="#35A6A0"/><rect x="498" y="76" width="12" height="36" rx="2" fill="#176A9A"/><rect x="512" y="64" width="16" height="48" rx="2" fill="#7FC9E8"/><rect x="530" y="80" width="12" height="32" rx="2" fill="#123B56" opacity=".8"/><rect x="544" y="70" width="14" height="42" rx="2" fill="#35A6A0" opacity=".8"/>
+<rect x="484" y="134" width="16" height="44" rx="2" fill="#7FC9E8"/><rect x="502" y="144" width="12" height="34" rx="2" fill="#35A6A0"/><rect x="516" y="130" width="14" height="48" rx="2" fill="#176A9A" opacity=".85"/><circle cx="566" cy="160" r="16" fill="#DDF3EF"/>
+<path d="M540 260 C520 236 522 210 536 194 C548 214 552 238 540 260Z" fill="#3E9C8A"/><path d="M540 260 C560 240 574 220 570 196 C552 208 542 232 540 260Z" fill="#56B4A0"/>
+</g>
+<rect y="300" width="640" height="100" fill="#A8C6D6" opacity=".35"/>
+<!-- body -->
+<g class="rm-sway" style="transform-origin:321px 400px">
+<path d="M66 400 C70 338 116 306 196 292 C232 286 264 284 290 292 L352 292 C378 284 410 286 446 292 C526 306 572 338 576 400Z" fill="url(#dCoat)"/>
+<path d="M66 400 C70 338 116 306 196 292 C150 318 130 350 128 400Z" fill="#9FB9C9" opacity=".25"/>
+<path d="M576 400 C572 338 526 306 446 292 C500 320 514 352 514 400Z" fill="#7C98AA" opacity=".28"/>
+<path d="M284 292 L358 292 L322 384Z" fill="url(#dScrub)"/>
+<path d="M298 236 L298 290 Q321 336 344 290 L344 236Z" fill="url(#dNeck)"/>
+<path d="M236 290 C262 288 282 292 292 300 L322 374 L298 398 L250 334 C240 318 234 302 236 290Z" fill="#F7FBFD" stroke="#C9DCE7" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M406 290 C380 288 360 292 350 300 L320 374 L344 398 L392 334 C402 318 408 302 406 290Z" fill="#EAF2F7" stroke="#C9DCE7" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M392 334 L344 398 L320 374 L350 300Z" fill="#B9CFDC" opacity=".25"/>
+<path d="M440 316 L486 316 L486 340 L440 340Z" fill="#fff" stroke="#C9DCE7" stroke-width="1.4" rx="4"/><rect x="446" y="322" width="16" height="3" rx="1.5" fill="#35A6A0"/><rect x="446" y="329" width="30" height="3" rx="1.5" fill="#B6CAD6"/>
+<path d="M273 290 C262 326 288 362 318 368 C344 370 368 338 369 290" fill="none" stroke="#27475B" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M273 290 C262 326 288 362 318 368" fill="none" stroke="#5F8299" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+<circle cx="318" cy="378" r="12" fill="#B4C7D3" stroke="#5E7788" stroke-width="2"/><circle cx="318" cy="378" r="6.5" fill="#8CA4B3"/>
+<!-- head group -->
+<g class="rm-nod" style="transform-origin:321px 250px"><g transform="translate(0,16)">
+<ellipse cx="322" cy="62" rx="31" ry="26" fill="url(#dHair)"/>
+<ellipse cx="262" cy="166" rx="9.5" ry="17" fill="#B77C58"/><ellipse cx="380" cy="166" rx="9.5" ry="17" fill="#A66B48"/>
+<circle cx="262" cy="182" r="3.4" fill="#7FDCD5"/><circle cx="380" cy="182" r="3.4" fill="#7FDCD5"/>
+<path d="M262 152 C262 104 288 76 321 76 C354 76 380 104 380 152 C380 198 362 240 321 246 C280 240 262 198 262 152Z" fill="url(#dSkin)"/>
+<path d="M262 152 C262 104 288 76 321 76 C354 76 380 104 380 152 C380 198 362 240 321 246 C280 240 262 198 262 152Z" fill="url(#dShade)"/>
+<path d="M300 236 C312 246 330 246 342 236 C336 252 306 252 300 236Z" fill="#7A4A30" opacity=".22"/>
+<path d="M262 154 C256 98 284 66 321 66 C358 66 388 98 380 154 C376 126 368 106 350 96 C336 110 304 114 286 102 C272 116 266 134 262 154Z" fill="url(#dHair)"/>
+<path d="M286 84 C306 70 338 70 358 84" fill="none" stroke="#7A5F55" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+<path d="M276 100 C268 112 265 126 264 142" fill="none" stroke="#6B534B" stroke-width="2" stroke-linecap="round" opacity=".4"/>
+<g class="rm-brow"><path d="M290 139 Q303 131 316 137" fill="none" stroke="#241A17" stroke-width="3.6" stroke-linecap="round"/><path d="M326 137 Q339 131 352 139" fill="none" stroke="#241A17" stroke-width="3.6" stroke-linecap="round"/></g>
+<g class="rm-eyes" style="transform-origin:321px 157px">
+<path d="M290 157 Q303 147 316 157 Q303 165 290 157Z" fill="#fff"/><circle cx="303" cy="157" r="5.6" fill="#5A3826"/><circle cx="303" cy="157" r="2.7" fill="#140D0A"/><circle cx="305" cy="155" r="1.5" fill="#fff"/>
+<path d="M326 157 Q339 147 352 157 Q339 165 326 157Z" fill="#fff"/><circle cx="339" cy="157" r="5.6" fill="#5A3826"/><circle cx="339" cy="157" r="2.7" fill="#140D0A"/><circle cx="341" cy="155" r="1.5" fill="#fff"/>
+<path d="M288 157 Q303 145 318 157" fill="none" stroke="#1E1412" stroke-width="2.4" stroke-linecap="round"/><path d="M324 157 Q339 145 354 157" fill="none" stroke="#1E1412" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M291 161 Q303 168 315 161" fill="none" stroke="#7A4A30" stroke-width="1.1" opacity=".4"/><path d="M327 161 Q339 168 351 161" fill="none" stroke="#7A4A30" stroke-width="1.1" opacity=".4"/>
+</g>
+<path d="M321 162 C320 178 316 190 310 195 Q321 202 332 195" fill="none" stroke="#8A5334" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+<ellipse cx="288" cy="190" rx="13" ry="9" fill="#E9806E" opacity=".22"/><ellipse cx="354" cy="190" rx="13" ry="9" fill="#E9806E" opacity=".22"/>
+<g class="rm-mouth" style="transform-origin:321px 214px">
+<path d="M299 212 Q310 205 321 208 Q332 205 343 212 Q321 218 299 212Z" fill="#A9504A"/>
+<path d="M301 213 Q321 232 341 213 Q321 220 301 213Z" fill="#C86C63"/>
+<path d="M307 217 Q321 224 335 217" fill="none" stroke="#fff" stroke-width="2" opacity=".0"/>
+</g>
+<path d="M298 212 Q294 208 292 203 M344 212 Q348 208 350 203" fill="none" stroke="#7A4A30" stroke-width="1.3" stroke-linecap="round" opacity=".35"/>
+</g></g>
+</g>
+</g></svg>
+<div class="rm-toast" aria-hidden="true"><span class="ti"><span class="ms">description</span></span><span>Sample-report.pdf<small>Shared by you</small></span></div>
+<div class="rm-name"><span class="rm-eq" aria-hidden="true"><i></i><i></i><i></i></span>Dr. [Name]<small>Speaking</small></div>
+</div>
+<div class="rm-strip">
+<div class="rm-tile rm-pt" [class.off]="camOff" [class.mute]="micOff" data-x="">
+<svg class="rm-ill" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration: an older man with glasses at home, smiling and listening">
+<defs>
+<linearGradient id="pBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3F1EA"/><stop offset="1" stop-color="#D8E7EC"/></linearGradient>
+<linearGradient id="pCard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2D5A7B"/><stop offset="1" stop-color="#173D58"/></linearGradient>
+<linearGradient id="pShirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F8FB"/><stop offset="1" stop-color="#C5DAE7"/></linearGradient>
+<linearGradient id="pSkin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E0AB84"/><stop offset="1" stop-color="#C68E68"/></linearGradient>
+<linearGradient id="pNeck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9744F"/><stop offset=".4" stop-color="#C68E68"/><stop offset="1" stop-color="#D19A74"/></linearGradient>
+<linearGradient id="pHair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B4BCC2"/><stop offset="1" stop-color="#7E888F"/></linearGradient>
+<linearGradient id="pShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6A3A1E" stop-opacity="0"/><stop offset="1" stop-color="#6A3A1E" stop-opacity=".2"/></linearGradient>
+<radialGradient id="pGlow" cx=".8" cy=".3" r=".6"><stop offset="0" stop-color="#FFF6DC" stop-opacity=".95"/><stop offset="1" stop-color="#FFF6DC" stop-opacity="0"/></radialGradient>
+<filter id="pBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2"/></filter>
+<filter id="pBlur2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+<clipPath id="pClip"><rect width="640" height="400"/></clipPath>
+</defs>
+<g clip-path="url(#pClip)">
+<rect width="640" height="400" fill="url(#pBg)"/>
+<ellipse cx="520" cy="110" rx="170" ry="130" fill="url(#pGlow)" filter="url(#pBlur2)"/>
+<g filter="url(#pBlur)" opacity=".95">
+<rect x="40" y="52" width="104" height="132" rx="6" fill="#fff" stroke="#C6D9E3" stroke-width="3"/><rect x="54" y="66" width="76" height="104" rx="3" fill="#CFE6EF"/><path d="M54 150 L84 116 L104 138 L116 124 L130 146 L130 170 L54 170Z" fill="#9CCBBF"/><circle cx="108" cy="90" r="9" fill="#F6DDA0"/>
+<path d="M60 400 C40 340 52 290 92 262 C96 300 112 340 120 400Z" fill="#3E9C8A"/><path d="M122 400 C112 330 128 276 170 250 C168 300 164 350 166 400Z" fill="#56B4A0"/><path d="M26 400 C28 350 20 316 4 296 C40 304 58 346 62 400Z" fill="#7FC9B8"/>
+<rect x="510" y="196" width="110" height="120" rx="14" fill="#C7DDE8"/><rect x="560" y="120" width="8" height="84" fill="#B3C9D6"/><path d="M520 126 C534 96 594 96 608 126Z" fill="#F1E3B4"/>
+</g>
+<rect y="316" width="640" height="84" fill="#B8CFDA" opacity=".4"/>
+<g class="rm-sway2" style="transform-origin:321px 400px">
+<path d="M50 400 C54 342 102 306 186 292 C226 286 262 284 288 292 L354 292 C380 284 414 286 456 292 C540 306 590 342 594 400Z" fill="url(#pCard)"/>
+<path d="M50 400 C54 342 102 306 186 292 C140 322 118 356 116 400Z" fill="#0C2A40" opacity=".28"/>
+<path d="M594 400 C590 342 540 306 456 292 C510 322 526 356 526 400Z" fill="#8DB1C9" opacity=".22"/>
+<path d="M286 290 L356 290 L321 372Z" fill="url(#pShirt)"/>
+<path d="M300 238 L300 290 Q321 326 342 290 L342 238Z" fill="url(#pNeck)"/>
+<path d="M276 288 L304 296 L322 354 L298 306Z" fill="#fff"/><path d="M366 288 L338 296 L320 354 L344 306Z" fill="#E4EEF4"/>
+<path d="M254 300 C262 330 290 366 321 372 C352 366 380 330 388 300" fill="none" stroke="#12354D" stroke-width="9" stroke-linecap="round"/>
+<path d="M258 304 C268 330 292 360 321 366" fill="none" stroke="#3A6A8C" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+<g class="rm-nod2" style="transform-origin:321px 250px"><g transform="translate(0,14)">
+<ellipse cx="256" cy="168" rx="10.5" ry="18" fill="#D09A73"/><ellipse cx="386" cy="168" rx="10.5" ry="18" fill="#BB835E"/>
+<path d="M258 152 C258 100 286 72 321 72 C356 72 384 100 384 152 C384 202 364 246 321 252 C278 246 258 202 258 152Z" fill="url(#pSkin)"/>
+<path d="M258 152 C258 100 286 72 321 72 C356 72 384 100 384 152 C384 202 364 246 321 252 C278 246 258 202 258 152Z" fill="url(#pShade)"/>
+<path d="M284 224 C292 242 350 242 358 224 C352 250 290 250 284 224Z" fill="#8A8F93" opacity=".26"/>
+<path d="M300 232 C312 246 332 246 344 232 C338 252 306 252 300 232Z" fill="#7A4A30" opacity=".18"/>
+<path d="M256 150 C250 96 282 62 321 62 C360 62 392 96 386 150 C384 124 376 106 358 96 C344 90 298 90 284 96 C266 108 258 126 256 150Z" fill="url(#pHair)"/>
+<path d="M270 106 C262 118 260 134 258 152 M372 106 C380 118 382 134 384 152" fill="none" stroke="#8D979D" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+<path d="M290 76 C312 64 336 64 356 78" fill="none" stroke="#E4E9EC" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+<g class="rm-brow"><path d="M288 138 Q303 131 317 137" fill="none" stroke="#6F777C" stroke-width="4" stroke-linecap="round"/><path d="M325 137 Q339 131 354 138" fill="none" stroke="#6F777C" stroke-width="4" stroke-linecap="round"/></g>
+<g class="rm-eyes" style="transform-origin:321px 158px">
+<path d="M289 158 Q303 149 317 158 Q303 166 289 158Z" fill="#fff"/><circle cx="303" cy="158" r="5.4" fill="#5B4332"/><circle cx="303" cy="158" r="2.6" fill="#16100C"/><circle cx="305" cy="156" r="1.4" fill="#fff"/>
+<path d="M325 158 Q339 149 353 158 Q339 166 325 158Z" fill="#fff"/><circle cx="339" cy="158" r="5.4" fill="#5B4332"/><circle cx="339" cy="158" r="2.6" fill="#16100C"/><circle cx="341" cy="156" r="1.4" fill="#fff"/>
+<path d="M287 158 Q303 147 319 158 M323 158 Q339 147 355 158" fill="none" stroke="#4A3A30" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M286 164 Q303 172 320 164 M322 164 Q339 172 356 164" fill="none" stroke="#8A5A3C" stroke-width="1.2" opacity=".4"/>
+</g>
+<path d="M278 160 Q270 160 266 166 M364 160 Q372 160 376 166" fill="none" stroke="#8A5A3C" stroke-width="1.2" stroke-linecap="round" opacity=".4"/>
+<path d="M321 164 C320 180 315 194 308 199 Q321 207 334 199" fill="none" stroke="#935A38" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+<ellipse cx="287" cy="194" rx="14" ry="9" fill="#E58B76" opacity=".2"/><ellipse cx="355" cy="194" rx="14" ry="9" fill="#E58B76" opacity=".2"/>
+<path d="M302 213 Q321 206 340 213 Q336 216 321 214 Q306 216 302 213Z" fill="#9A5A4C" opacity=".85"/>
+<g class="rm-mouth" style="transform-origin:321px 220px"><path d="M303 216 Q321 236 339 216 Q321 224 303 216Z" fill="#B7675C"/><path d="M308 218 Q321 227 334 218 Q321 222 308 218Z" fill="#fff" opacity=".9"/></g>
+<path d="M296 214 Q290 210 288 202 M346 214 Q352 210 354 202" fill="none" stroke="#8A5A3C" stroke-width="1.4" stroke-linecap="round" opacity=".4"/>
+<g fill="none" stroke="#1E4663" stroke-width="3" stroke-linecap="round"><circle cx="303" cy="158" r="19"/><circle cx="339" cy="158" r="19"/><path d="M322 156 Q321 153 320 156"/><path d="M284 156 L262 150 M358 156 L380 150"/></g>
+<path d="M290 148 Q300 143 312 146" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/><path d="M326 148 Q336 143 348 146" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+</g></g></g></g></svg>
+<span class="rm-mute" aria-hidden="true"><span class="ms">mic_off</span></span>
+<span class="rm-tag">You</span>
+</div>
+<button type="button" class="rm-tile rm-inv" aria-label="Invite another professional"><span class="ms" aria-hidden="true">person_add</span>Invite another professional</button>
+</div>
+<div class="rm-ctl">
+<button type="button" [class.off]="micOff" [attr.aria-pressed]="micOff" [attr.aria-label]="micOff ? 'Unmute microphone' : 'Mute microphone'" (click)="micOff = !micOff"><span class="ms" aria-hidden="true">{{ micOff ? 'mic_off' : 'mic' }}</span></button>
+<button type="button" [class.off]="camOff" [attr.aria-pressed]="camOff" [attr.aria-label]="camOff ? 'Turn camera on' : 'Turn camera off'" (click)="camOff = !camOff"><span class="ms" aria-hidden="true">{{ camOff ? 'videocam_off' : 'videocam' }}</span></button>
+<button type="button" aria-label="Share screen"><span class="ms" aria-hidden="true">present_to_all</span></button>
+<button type="button" aria-label="Open files" (click)="roomTab = 'files'"><span class="ms" aria-hidden="true">attach_file</span></button>
+<button type="button" class="end" aria-label="Leave call"><span class="ms" aria-hidden="true" style="font-size:20px">call_end</span>Leave</button>
+</div>
+</div>
+<div class="rm-side">
+<div class="rm-tabs" role="tablist">
+<button type="button" role="tab" [class.on]="roomTab === 'chat'" [attr.aria-selected]="roomTab === 'chat'" (click)="roomTab = 'chat'"><span class="ms" aria-hidden="true">chat</span>Chat</button>
+<button type="button" role="tab" [class.on]="roomTab === 'files'" [attr.aria-selected]="roomTab === 'files'" (click)="roomTab = 'files'"><span class="ms" aria-hidden="true">folder</span>Files</button>
+<button type="button" role="tab" [class.on]="roomTab === 'people'" [attr.aria-selected]="roomTab === 'people'" (click)="roomTab = 'people'"><span class="ms" aria-hidden="true">group</span>People</button>
+</div>
+@if (roomTab === 'chat') {
+<div class="rm-pane">
+<div class="rm-msg"><small>Doctor</small>Please share your latest report before we begin.</div>
+<div class="rm-msg me"><small>You</small>Uploading it now.</div>
+<div class="rm-msg"><small>Doctor</small>Received, thank you. I can see it on my screen.</div>
+<span class="rm-typing" aria-hidden="true"><i></i><i></i><i></i></span>
+<div class="rm-compose" aria-hidden="true">Write a message<span class="sd"><span class="ms">send</span></span></div>
+</div>
+}
+@if (roomTab === 'files') {
+<div class="rm-pane">
+<div class="rm-file"><span class="fi2"><span class="ms" aria-hidden="true">description</span></span><span class="t">Sample-report.pdf<small>Shared by you · scanned</small></span><span class="ms ok" aria-hidden="true">check_circle</span></div>
+<div class="rm-file"><span class="fi2"><span class="ms" aria-hidden="true">image</span></span><span class="t">Sample-scan.jpg<small>Shared by doctor</small></span><span class="ms ok" aria-hidden="true">check_circle</span></div>
+<div class="rm-file"><span class="fi2"><span class="ms" aria-hidden="true">upload_file</span></span><span class="t">Sample-results.pdf<small>Uploading and scanning…</small><span class="rm-prog"><i></i></span></span></div>
+</div>
+}
+@if (roomTab === 'people') {
+<div class="rm-pane">
+<div class="rm-person"><i>Dr</i><span>Doctor<small>Host</small></span><span class="ms" aria-hidden="true">videocam</span></div>
+<div class="rm-person"><i>You</i><span>Patient<small>Joined</small></span><span class="ms" aria-hidden="true">mic</span></div>
+<div class="rm-person add"><i>+</i><span>Invite another professional<small>Add a colleague to the room</small></span></div>
+</div>
+}
+</div>
+</div>
+</div>
+<p class="cap">Illustrative interface with sample content. The people shown are illustrations and do not depict real WaruWenJo doctors or patients.</p>
+</div>
+</div>
+
+<div class="rm-featlab">Inside the room</div>
+<div class="feat">
+<div class="fc">
+<div class="fh"><span class="fi"><span class="ms" aria-hidden="true">forum</span></span><span class="fn">01</span></div>
+<h3>Talk and connect</h3>
+<p>Choose how you want to consult.</p>
+<ul>
+<li><span class="ms" aria-hidden="true">videocam</span>Video consultation</li>
+<li><span class="ms" aria-hidden="true">call</span>Audio consultation</li>
+<li><span class="ms" aria-hidden="true">chat</span>Real-time messaging</li>
+<li><span class="ms" aria-hidden="true">groups</span><span>Multiple participants<small>Invite more healthcare professionals.</small></span></li>
+</ul>
+</div>
+<div class="fc">
+<div class="fh"><span class="fi"><span class="ms" aria-hidden="true">folder_shared</span></span><span class="fn">02</span></div>
+<h3>Documents and reports</h3>
+<p>Keep your medical information together.</p>
+<ul>
+<li><span class="ms" aria-hidden="true">upload_file</span>Medical document sharing</li>
+<li><span class="ms" aria-hidden="true">image</span>Scans and images</li>
+<li><span class="ms" aria-hidden="true">history</span><span>Medical history and reports<small>Where supported.</small></span></li>
+<li><span class="ms" aria-hidden="true">picture_as_pdf</span>PDF consultation report</li>
+<li><span class="ms" aria-hidden="true">fiber_manual_record</span><span>Consultation recording <span class="tbc">to be confirmed</span></span></li>
+</ul>
+</div>
+<div class="fc">
+<div class="fh"><span class="fi"><span class="ms" aria-hidden="true">event_available</span></span><span class="fn">03</span></div>
+<h3>Easy access</h3>
+<p>Care that fits around your day.</p>
+<ul>
+<li><span class="ms" aria-hidden="true">no_accounts</span><span>Guest booking <span class="tbc">to be confirmed</span></span></li>
+<li><span class="ms" aria-hidden="true">schedule</span>Appointment scheduling</li>
+<li><span class="ms" aria-hidden="true">notifications_active</span>Appointment reminders</li>
+<li><span class="ms" aria-hidden="true">devices</span>Phone, tablet or computer</li>
+</ul>
+</div>
+<div class="fc fc-sec">
+<div class="fh"><span class="fi"><span class="ms" aria-hidden="true">shield_lock</span></span><span class="fn">04</span></div>
+<h3>Privacy and security</h3>
+<p>Built with privacy at the core.</p>
+<ul>
+<li><span class="ms" aria-hidden="true">lock</span><span>Encrypted communication <span class="tbc">wording to be confirmed</span></span></li>
+<li><span class="ms" aria-hidden="true">key</span>JWT authentication</li>
+<li><span class="ms" aria-hidden="true">phonelink_lock</span>Multi-factor authentication</li>
+<li><span class="ms" aria-hidden="true">badge</span>OpenID Connect</li>
+<li><span class="ms" aria-hidden="true">admin_panel_settings</span>Role-based access</li>
+<li><span class="ms" aria-hidden="true">bug_report</span>Antivirus scanning of uploaded files</li>
+</ul>
+</div>
+</div>
+<p class="disc">These are platform capabilities, not certifications. No regulatory certification or absolute security guarantee is claimed; compliance statements will be added only once verified.</p>
+</div>
+</section>
+
+<!-- 7. PATIENT STORIES -->
+<section class="sect tes" id="stories">
+<div class="wrap">
+<div class="ps-head">
+<span class="eyebrow">Patient stories</span>
+<h2 class="h2">What patients will say.</h2>
+<span class="ps-chip">Placeholder content</span>
+</div>
+<div class="ps-stage">
+<span class="ps-sh ps-sh1" aria-hidden="true"></span><span class="ps-sh ps-sh2" aria-hidden="true"></span>
+<div class="ps-main"><picture><source type="image/avif" srcset="images/home2/stories-main.avif"><img src="images/home2/stories-main.webp" width="1500" height="937" alt="Illustrative photograph: a doctor crouches to give a smiling child a high five in a bright clinic waiting area."></picture></div>
+<picture><source type="image/avif" srcset="images/home2/stories-1.avif"><img class="ps-c ps-c1" src="images/home2/stories-1.webp" width="360" height="360" alt="" loading="lazy"></picture>
+<picture><source type="image/avif" srcset="images/home2/stories-2.avif"><img class="ps-c ps-c2" src="images/home2/stories-2.webp" width="360" height="360" alt="" loading="lazy"></picture>
+<picture><source type="image/avif" srcset="images/home2/stories-3.avif"><img class="ps-c ps-c3" src="images/home2/stories-3.webp" width="360" height="360" alt="" loading="lazy"></picture>
+<picture><source type="image/avif" srcset="images/home2/stories-4.avif"><img class="ps-c ps-c4" src="images/home2/stories-4.webp" width="360" height="360" alt="" loading="lazy"></picture>
+</div>
+<div class="ps-rev" role="group" aria-label="Sample patient reviews">
+<div class="ps-cards">
+<article class="rv">
+<div class="rv-top"><span class="rv-q ms" aria-hidden="true">format_quote</span><span class="rv-tag">Sample review</span></div>
+<p>[Sample review] A short, consented patient comment about booking a consultation will appear here.</p>
+<div class="rv-by"><i aria-hidden="true">AP</i><span><b>Anonymous patient</b><small>Second opinion</small></span></div>
+</article>
+<article class="rv rv-mid">
+<div class="rv-top"><span class="rv-q ms" aria-hidden="true">format_quote</span><span class="rv-tag">Sample review</span></div>
+<p>[Sample review] A short, consented patient comment about the video consultation experience will appear here.</p>
+<div class="rv-by"><i aria-hidden="true">AP</i><span><b>Anonymous patient</b><small>Video consultation</small></span></div>
+</article>
+<article class="rv">
+<div class="rv-top"><span class="rv-q ms" aria-hidden="true">format_quote</span><span class="rv-tag">Sample review</span></div>
+<p>[Sample review] A short, consented patient comment about receiving the consultation report will appear here.</p>
+<div class="rv-by"><i aria-hidden="true">AP</i><span><b>Anonymous patient</b><small>Second opinion</small></span></div>
+</article>
+</div>
+</div>
+<p class="ps-note">Illustrative photographs shown for layout only. They are generated or stock images, not real WaruWenJo patients, and are not the authors of any review. Licences to be confirmed before launch. Reviews are placeholders, to be replaced with real, consented feedback.</p>
+</div>
+</section>
+
+<!-- 8. FAQ -->
+<section class="sect" id="faq">
+<div class="wrap faq-g">
+<div class="faq-l">
+<span class="eyebrow">FAQ</span>
+<h2 class="h2">Questions patients ask most.</h2>
+<p class="faq-sub">Can’t find your answer? Write to <a class="faq-mail" href="mailto:contact@waruwenjo.com">contact&#64;waruwenjo.com</a>.</p>
+<div class="faq-more"><a class="dv-all faq-btn" routerLink="/faqs">View more questions <span class="ms" aria-hidden="true">arrow_forward</span></a></div>
+</div>
+<div class="faq-r">
+@for (f of faqItems; track f.q; let i = $index) {
+<div class="fq" [class.fq-on]="openFaq === i">
+<h3><button type="button" [id]="'faq-q' + i" [attr.aria-expanded]="openFaq === i" [attr.aria-controls]="'faq-a' + i" (click)="toggleFaq(i)"><span class="q">{{ f.q }}</span><span class="pm" aria-hidden="true"><span class="ms pm-a">add</span><span class="ms pm-m">remove</span></span></button></h3>
+<div class="ans" [id]="'faq-a' + i" role="region" [attr.aria-labelledby]="'faq-q' + i"><div><p>{{ f.a }}@if (f.note) { <span class="tbc">{{ f.note }}</span>}</p></div></div>
+</div>
+}
+</div>
+</div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="cta">
+<h2>Better healthcare starts with a better connection.</h2>
+<p>Choose a speciality, meet your doctor and connect securely, from wherever you are.</p>
+<a class="btn btn-pri" routerLink="/doctors">Book Your Consultation <span class="ms" aria-hidden="true">arrow_forward</span></a>
+</section>
+</main>
+</div>

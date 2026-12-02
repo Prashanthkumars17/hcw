@@ -1,0 +1,265 @@
+<main id="main">
+  <!-- 1. HERO / OVERVIEW -->
+  <section class="hero" id="overview" data-nav="overview" aria-labelledby="h1">
+    <div class="wrap">
+      <nav class="crumb" aria-label="Breadcrumb"><a routerLink="/">Home</a><span class="ms" aria-hidden="true">chevron_right</span><span>About Us</span></nav>
+      <div class="hero-top">
+        <div>
+          <p class="eyebrow">About WaruWenJo</p>
+          <h1 id="h1">Borders should never stand in the way of <em>healing.</em></h1>
+        </div>
+        <div class="hero-side">
+          <p class="lead">WaruWenJo is a healthcare organisation working to keep good medical care within reach, wherever a patient lives. Second Medical Opinion, the service on this website, is one way it puts that belief into practice.</p>
+          <p class="hero-links"><a href="#story" (click)="jump('story', $event)"><span>Read our story</span><span class="ms" aria-hidden="true">arrow_downward</span></a><a href="#leadership" (click)="jump('leadership', $event)"><span>Meet the founders</span><span class="ms" aria-hidden="true">arrow_downward</span></a></p>
+        </div>
+      </div>
+      <figure class="pano">
+        <div class="pano-frame rv-up" data-rv id="panoFrame">
+          <picture><source type="image/avif" srcset="images/about/about-hero-care-across-distance.avif"><img src="images/about/about-hero-care-across-distance.webp" width="2800" height="1155" fetchpriority="high" alt="A woman at home resting her chin on her hand as she watches a doctor on her laptop during an online consultation"></picture>
+          <div class="pano-shade" aria-hidden="true"></div>
+          <div class="route armed" id="route" aria-hidden="true">
+            <svg viewBox="0 0 560 420" preserveAspectRatio="xMinYMid meet">
+              <g class="grat" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1.2" stroke-dasharray="2 7" stroke-linecap="round">
+                <ellipse cx="300" cy="215" rx="230" ry="150"/><ellipse cx="300" cy="215" rx="130" ry="150"/><ellipse cx="300" cy="215" rx="40" ry="150"/><path d="M70 215 H530 M110 130 H490 M110 300 H490"/>
+              </g>
+              <path class="r-dash" d="M96 322 C 170 120, 360 70, 470 128" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2" stroke-dasharray="3 8" stroke-linecap="round"/>
+              <path class="r-line" pathLength="1" d="M96 322 C 170 120, 360 70, 470 128" fill="none" stroke="#7fd3cd" stroke-width="3" stroke-linecap="round"/>
+              <circle class="r-pulse" cx="470" cy="128" r="9" fill="none" stroke="#7fd3cd" stroke-width="2"/>
+              <circle cx="96" cy="322" r="9" fill="#8cc9ee"/><circle cx="470" cy="128" r="9" fill="#7fd3cd"/>
+            </svg>
+            <span class="rt a"><small>You</small><b>At home, anywhere</b></span>
+            <span class="rt b"><small>A specialist</small><b>Independent, by video</b></span>
+          </div>
+          <p class="pano-line">Care that crosses distance</p>
+        </div>
+        <figcaption class="cap">Illustrative stock photograph. The person shown is not a WaruWenJo patient, and the doctor on screen is not a WaruWenJo specialist.</figcaption>
+      </figure>
+      <div class="proof" role="group" aria-label="WaruWenJo at a glance">
+        <div class="pf"><b class="big">150+</b><span class="t">Countries served</span><span class="d">Patients from Africa, the Middle East, Southeast Asia, Europe and North America</span></div>
+        <div class="pf"><b class="big">Bangalore</b><span class="t">Global headquarters</span><span class="d">Karnataka, India</span></div>
+        <div class="pf"><b class="big">Independent</b><span class="t">Specialist opinions</span><span class="d">Opinions come from specialists, not from WaruWenJo</span></div>
+        <div class="pf"><b class="big">Founder&#8209;led</b><span class="t">Two co-founders</span><span class="d">Prashanth Naik and Khartik Rathod</span></div>
+      </div>
+      <p class="proof-note">Details as published by WaruWenJo on waruwenjo.com, describing the organisation as a whole. They are not specific to Second Medical Opinion.</p>
+      </div>
+  </section>
+
+  <app-section-pill [sections]="pillSections" />
+
+  <!-- 2. OUR STORY -->
+  <section class="story" id="story" data-nav="story" aria-labelledby="story-h">
+    <figure class="story-photo">
+      <div class="frame rv-clip" data-rv id="storyFrame"><picture><source type="image/avif" srcset="images/about/about-story-traveller-airport-silhouette.avif"><img loading="lazy" src="images/about/about-story-traveller-airport-silhouette.webp" width="2400" height="3200" alt="A traveller sitting alone with a suitcase in a quiet airport lounge, seen in silhouette against tall windows"></picture><canvas class="alive" id="aliveCanvas" width="1800" height="2400" aria-hidden="true"></canvas></div>
+      <figcaption class="cap">Illustrative stock photograph. Not a WaruWenJo patient.</figcaption>
+    </figure>
+    <div class="wrap">
+      <div class="story-body">
+        <p class="eyebrow">Our story</p>
+        <h2 id="story-h">From a company to a cause.</h2>
+        <p class="src"><span class="ms" aria-hidden="true">menu_book</span>As told by WaruWenJo on waruwenjo.com</p>
+        <div class="story-lines">
+          <p data-rv>We watched a friend defer a life-saving surgery because the waitlist in their home country was <mark>14 months long</mark>.</p>
+          <p data-rv style="--d:.12s">They were in pain, but they were also afraid—afraid of traveling 5,000 miles for <mark>care they couldn't verify</mark>.</p>
+        </div>
+        <div class="story-nums" data-rv>
+          <div><b>14</b><span>months on the waitlist</span></div>
+          <div><b>5,000</b><span>miles to travel for care they couldn't verify</span></div>
+        </div>
+        <div class="story-statement" data-rv>
+          <p>We founded WaruWenJo to ensure that no one ever has to choose between their <em>health</em> and their <em>peace of mind</em>.</p>
+        </div>
+        <div class="story-fit" data-rv>
+          <span class="ms" aria-hidden="true">fact_check</span>
+          <div><b>Where Second Medical Opinion fits</b><p>It applies the same idea earlier, before a treatment decision: a patient can hear an independent specialist's view first.</p></div>
+        </div>
+        </div>
+    </div>
+  </section>
+
+  <!-- 3. VALUES -->
+  <section class="sec values" id="values" data-nav="values" aria-labelledby="values-h">
+    <div class="wrap">
+      <div class="sec-head" data-rv><p class="eyebrow">Mission, vision and values</p><h2 class="h2" id="values-h">What WaruWenJo is working towards, and how it aims to behave.</h2></div>
+      <div class="mv">
+        <article class="mvp mission" data-rv>
+          <svg viewBox="0 0 400 400" aria-hidden="true"><g fill="none" stroke="#7fd3cd" stroke-width="2"><circle cx="300" cy="300" r="60" opacity=".7"/><circle cx="300" cy="300" r="115" opacity=".5"/><circle cx="300" cy="300" r="170" opacity=".35"/><circle cx="300" cy="300" r="225" opacity=".2"/></g><circle cx="300" cy="300" r="10" fill="#7fd3cd"/></svg>
+          <p class="k">Our mission</p>
+          <h3>Democratizing access</h3>
+          <p class="orig">To democratize access to world-class surgical care by providing a transparent, safe, and managed medical corridor to India's leading accredited hospitals.</p>
+          <div class="adapt"><div><b>In Second Medical Opinion</b>The same commitment to transparent, safe access, applied to independent specialist opinions before a treatment decision.</div></div>
+        </article>
+        <article class="mvp vision" data-rv style="--d:.12s">
+          <svg viewBox="0 0 400 400" aria-hidden="true"><g fill="none" stroke="#1f7f79" stroke-width="2" opacity=".5"><circle cx="200" cy="200" r="170"/><ellipse cx="200" cy="200" rx="90" ry="170"/><ellipse cx="200" cy="200" rx="170" ry="70"/><line x1="200" y1="30" x2="200" y2="370"/></g><path d="M30 120 C 120 90, 170 160, 230 130 S 340 90, 372 140" fill="none" stroke="#123b56" stroke-width="2.5" stroke-dasharray="10 9" stroke-linecap="round" opacity=".6"/></svg>
+          <p class="k">Our vision</p>
+          <h3>A world without borders</h3>
+          <p class="orig">To become the world's most trusted guardian of the international patient journey, where borders never stand in the way of healing.</p>
+          <div class="adapt"><div><b>In Second Medical Opinion</b>A specialist's view that does not depend on where a patient lives.</div></div>
+        </article>
+      </div>
+      <div class="pil-head" data-rv><div><p class="eyebrow">Pillars of trust</p><h3 style="margin-top:.5rem">Four principles that guide the work.</h3></div><p>Each one comes from WaruWenJo. Here they are described for this service.</p></div>
+      <div class="mosaic">
+        <article class="mz m1" data-rv>
+          <svg viewBox="0 0 300 300" aria-hidden="true"><g fill="none" stroke="#1f7f79" stroke-width="2"><circle cx="220" cy="80" r="40"/><circle cx="220" cy="80" r="72" opacity=".6"/><circle cx="220" cy="80" r="104" opacity=".35"/></g><circle cx="220" cy="80" r="7" fill="#1f7f79"/></svg>
+          <h4>Radical transparency</h4>
+          <p>We aim to be open about how the service works and who you are consulting.</p>
+        </article>
+        <article class="mz m2" data-rv style="--d:.1s">
+          <picture><source type="image/avif" srcset="images/about/about-guardian-holding-hands.avif"><img loading="lazy" src="images/about/about-guardian-holding-hands.webp" width="2000" height="1333" alt="Two hands clasped in reassurance, one wearing a hospital wristband"></picture>
+          <div class="shade"></div>
+          <div class="tx"><h4>Guardian mentality</h4><p>We aim to be advocates, not agents. The patient's interests come first.</p></div>
+        </article>
+        <article class="mz m3" data-rv style="--d:.05s">
+          <svg viewBox="0 0 300 300" aria-hidden="true"><g fill="none" stroke="#7fd3cd" stroke-width="2" opacity=".6"><path d="M150 40 V250 M60 90 H240"/><path d="M60 90 L30 170 H90 Z"/><path d="M240 90 L210 170 H270 Z"/><path d="M110 250 H190"/></g></svg>
+          <h4>Clinical integrity</h4>
+          <p>Medical opinions come from specialists. Clinical judgement stays with them.</p>
+        </article>
+        <article class="mz m4" data-rv style="--d:.15s">
+          <svg viewBox="0 0 500 120" aria-hidden="true" preserveAspectRatio="none"><path class="loop" d="M20 80 C 120 10, 200 10, 250 60 S 380 110, 480 40" fill="none" stroke="#1f7f79" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 9"/><circle cx="20" cy="80" r="6" fill="#1f7f79"/><circle cx="480" cy="40" r="6" fill="#1f7f79"/></svg>
+          <h4>Continuity of care</h4>
+          <p>A consultation is one step in a longer journey. Your assessment is meant to go back to your own doctor.</p>
+        </article>
+      </div>
+      </div>
+  </section>
+
+  <!-- 4. JOURNEY -->
+  <section class="sec journey" id="journey" data-nav="journey" aria-labelledby="j-h">
+    <div class="wrap">
+      <div class="jhead">
+        <div data-rv><p class="eyebrow">Our journey</p><h2 class="h2" id="j-h" style="margin-top:.7rem">How one friend's story became a service.</h2></div>
+        <p class="lead" data-rv style="--d:.1s">The idea, the build, the conversations with specialists, and the day it opened its doors.</p>
+      </div>
+      <ol class="vt" id="tl">
+        <li class="vi lit"><span class="vdot" aria-hidden="true"></span>
+          <figure class="vimg" data-rv><picture><source type="image/avif" srcset="images/about/journey-2023-waiting.avif"><img loading="lazy" src="images/about/journey-2023-waiting.webp" width="1600" height="1067" alt="An older man standing alone at a tall window in a quiet terminal, looking out" style="object-position:60% 52%"></picture></figure>
+          <div class="vtx" data-rv style="--d:.1s"><p class="yr">2023</p><p class="ph">The idea</p><h3>A friend's delayed surgery</h3><p class="b">A 14-month waitlist, and the fear of travelling for care that could not be verified. It was the moment the founders decided there had to be a better way.</p></div></li>
+        <li class="vi lit"><span class="vdot" aria-hidden="true"></span>
+          <figure class="vimg" data-rv><picture><source type="image/avif" srcset="images/about/journey-2024-building.avif"><img loading="lazy" src="images/about/journey-2024-building.webp" width="1600" height="1067" alt="Two clinicians working together at a glass desk with a laptop and a tablet" style="object-position:50% 50%"></picture></figure>
+          <div class="vtx" data-rv style="--d:.1s"><p class="yr">2024</p><p class="ph">The build</p><h3>Designing a trusted way in</h3><p class="b">Prashanth and Khartik start building the platform: open about how it works, secure by design, and shaped around the questions patients actually ask.</p></div></li>
+        <li class="vi lit"><span class="vdot" aria-hidden="true"></span>
+          <figure class="vimg" data-rv><picture><source type="image/avif" srcset="images/about/journey-2025-conferring.avif"><img loading="lazy" src="images/about/journey-2025-conferring.webp" width="1600" height="1067" alt="A doctor holding a folder and talking with a colleague in a corridor" style="object-position:50% 40%"></picture></figure>
+          <div class="vtx" data-rv style="--d:.1s"><p class="yr">2025</p><p class="ph">The conversations</p><h3>Listening to specialists</h3><p class="b">Talking with specialists shapes how an independent opinion, a video consultation and a handover to the patient's own doctor should work.</p></div></li>
+        <li class="vi lit"><span class="vdot" aria-hidden="true"></span>
+          <figure class="vimg" data-rv><picture><source type="image/avif" srcset="images/about/journey-2026-launch.avif"><img loading="lazy" src="images/about/journey-2026-launch.webp" width="1600" height="1067" alt="A stethoscope, a tablet with handwritten notes and a laptop showing medical images, seen from above" style="object-position:50% 50%"></picture></figure>
+          <div class="vtx" data-rv style="--d:.1s"><p class="yr">2026</p><p class="ph">The launch</p><h3>Second Medical Opinion opens</h3><p class="b">Patients can request a consultation, meet a specialist by video and take the assessment back to their own doctor, from wherever they live.</p></div></li>
+      </ol>
+      <p class="vt-cap">Photographs are illustrative stock images and do not show WaruWenJo staff, specialists or patients. Apart from the first milestone, the years and events shown are illustrative placeholders until verified dates are provided.</p>
+      </div>
+  </section>
+
+  <!-- 5. LEADERSHIP -->
+  <section class="sec lead-sec" id="leadership" data-nav="leadership" aria-labelledby="l-h">
+    <div class="wrap lgrid">
+      <div data-rv>
+        <p class="eyebrow">Our leadership</p>
+        <h2 class="h2" id="l-h" style="margin-top:.7rem">Meet the founders.</h2>
+        <p class="lead">Driven by personal experience and a shared vision to make world-class healthcare accessible to all.</p>
+        <div class="findus">
+          <p class="k">Where to find us</p>
+          <p class="a"><span class="ms" aria-hidden="true">location_on</span><span><b>Global headquarters</b>132/6, Navodayanagar, J P Nagar, Bangalore, Karnataka 560078, India</span></p>
+          <p class="a"><span class="ms" aria-hidden="true">mail</span><span><b>Email</b>contact&#64;waruwenjo.com</span></p>
+          <p class="a"><span class="ms" aria-hidden="true">call</span><span><b>Phone</b>+91 7349251395</span></p>
+        </div>
+      </div>
+      <div>
+        <div class="founders">
+          <article class="founder" data-rv>
+            <div class="pframe"><div class="pimg"><picture><source type="image/avif" srcset="images/about/founder-prashanth-naik.avif"><img loading="lazy" src="images/about/founder-prashanth-naik.webp" width="618" height="658" alt="Portrait of Prashanth Naik"></picture></div></div>
+            <p class="frole">Co-founder</p><h3>Prashanth Naik</h3>
+            <p class="d">Dedicated to building the technological infrastructure that powers secure and seamless medical journeys.</p>
+            <p class="bio-p">Prashanth focuses on the technology behind WaruWenJo: the systems that keep a patient's journey secure, clear and connected, from the first request to the specialist's assessment.</p>
+            <ul class="focus" aria-label="Focus areas"><li>Technology infrastructure</li><li>Secure medical journeys</li><li>Seamless experience</li></ul>
+          </article>
+          <article class="founder" data-rv style="--d:.14s">
+            <div class="pframe"><div class="pimg"><picture><source type="image/avif" srcset="images/about/founder-khartik-rathod.avif"><img loading="lazy" src="images/about/founder-khartik-rathod.webp" width="681" height="605" alt="Portrait of Khartik Rathod"></picture></div></div>
+            <p class="frole">Co-founder</p><h3>Khartik Rathod</h3>
+            <p class="d">Passionate about bridging global healthcare gaps through transparent and patient-centric solutions.</p>
+            <p class="bio-p">Khartik focuses on closing the gaps that keep patients from good care, with an emphasis on transparency and on solutions built around what patients actually need.</p>
+            <ul class="focus" aria-label="Focus areas"><li>Global healthcare access</li><li>Transparency</li><li>Patient-centric solutions</li></ul>
+          </article>
+        </div>
+        </div>
+    </div>
+  </section>
+
+  <!-- 6. TRUST, QUALITY AND APPROACH -->
+  <section class="sec approach" id="approach" data-nav="approach" aria-labelledby="ap-h">
+    <div class="wrap agrid">
+      <figure class="afig">
+        <div class="awrap"><div class="aimg rv-up" data-rv><picture><source type="image/avif" srcset="images/about/about-trust-chart-review.avif"><img loading="lazy" src="images/about/about-trust-chart-review.webp" width="2000" height="3000" alt="A doctor and a patient looking together at a printed medical chart on a table"></picture></div></div>
+        <figcaption class="cap">Illustrative stock photograph. The people shown are not WaruWenJo patients or specialists.</figcaption>
+      </figure>
+      <div>
+        <p class="eyebrow" data-rv>In practice</p>
+        <h2 class="h2" id="ap-h" data-rv>What this looks like when you use the service.</h2>
+        <div class="prac">
+          <div class="pr" data-rv><p class="tg">Before you book</p><p class="st">You see who you will consult before you book.</p></div>
+          <div class="pr" data-rv style="--d:.12s"><p class="tg">When you request</p><p class="st">Nothing is confirmed until the specialist accepts, and no payment is taken when you send a request.</p></div>
+          <div class="pr" data-rv style="--d:.06s"><p class="tg">In the consultation</p><p class="st">The opinion comes from the specialist, and clinical judgement stays with them.</p></div>
+          <div class="pr" data-rv style="--d:.18s"><p class="tg">Afterwards</p><p class="st">You leave with an assessment to take back to your own doctor.</p></div>
+        </div>
+        <p class="nope" data-rv><span class="ms" aria-hidden="true">info</span><span>WaruWenJo is not a hospital and does not give medical opinions. The specialists you consult are independent.</span></p>
+        </div>
+    </div>
+  </section>
+
+  <!-- 7. OUR ROLE -->
+  <section class="sec role" id="role" data-nav="role" aria-labelledby="role-h">
+    <div class="wrap">
+      <p class="eyebrow" data-rv>Our role in Second Medical Opinion</p>
+      <h2 class="role-title" id="role-h" data-rv><span class="a">WaruWenJo connects.</span> <span class="b">Specialists advise.</span> <span class="c">You decide.</span></h2>
+      <p class="lead" data-rv>Three people, three different jobs.</p>
+      <div class="rd armed" id="rd">
+        <svg viewBox="0 0 1200 330" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+          <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L8 5 L1 9" fill="none" stroke="#7fd3cd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L8 5 L1 9" fill="none" stroke="#8cc9ee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+          <path class="arc dash" pathLength="1" d="M258 76 C330 -4 470 -4 542 76"/>
+          <path class="arc dash" pathLength="1" d="M658 76 C730 -4 870 -4 942 76"/>
+          <path class="arc dash" pathLength="1" d="M1000 156 C1000 340 200 340 200 156"/>
+          <path class="arc a1" pathLength="1" d="M258 76 C330 -4 470 -4 542 76" marker-end="url(#ah)"/>
+          <path class="arc a2" pathLength="1" d="M658 76 C730 -4 870 -4 942 76" marker-end="url(#ah)"/>
+          <path class="arc a3 back" pathLength="1" d="M1000 156 C1000 340 200 340 200 156" marker-end="url(#ah2)"/>
+        </svg>
+        <div class="nd you"><span class="ms" aria-hidden="true">person</span></div>
+        <div class="nd wj"><span class="ms" aria-hidden="true">hub</span></div>
+        <div class="nd sp"><span class="ms" aria-hidden="true">stethoscope</span></div>
+        <span class="alb l1">Your records and request</span>
+        <span class="alb l2">A booked consultation by secure video</span>
+        <span class="alb l3">The assessment comes back to you</span>
+      </div>
+      <div class="rroles">
+        <div class="rr you" data-rv><p class="who">The patient</p><h3>You</h3>
+          <ul><li><span class="ms" aria-hidden="true">check</span>Provide your medical history, reports and scans</li><li><span class="ms" aria-hidden="true">check</span>Choose a specialist and request a time</li><li><span class="ms" aria-hidden="true">check</span>Bring your questions to the consultation</li><li><span class="ms" aria-hidden="true">check</span>Decide what to do next</li></ul>
+          <p class="not"><b>Alongside you:</b> your own doctor, who continues your care.</p></div>
+        <div class="rr wj" data-rv style="--d:.1s"><p class="who">The platform</p><h3>WaruWenJo</h3>
+          <ul><li><span class="ms" aria-hidden="true">check</span>Lists specialists and the times they offer</li><li><span class="ms" aria-hidden="true">check</span>Handles your request and booking details</li><li><span class="ms" aria-hidden="true">check</span>Provides the secure video space</li><li><span class="ms" aria-hidden="true">check</span>Answers your questions through the care desk</li></ul>
+          <p class="not"><b>Not part of the role:</b> giving a medical opinion, diagnosing or prescribing.</p></div>
+        <div class="rr sp" data-rv style="--d:.2s"><p class="who">The independent specialist</p><h3>Your specialist</h3>
+          <ul><li><span class="ms" aria-hidden="true">check</span>Reviews your records and history</li><li><span class="ms" aria-hidden="true">check</span>Forms an independent opinion</li><li><span class="ms" aria-hidden="true">check</span>Explains the findings and options</li><li><span class="ms" aria-hidden="true">check</span>Suggests questions for your own doctor</li></ul>
+          <p class="not"><b>Not part of the role:</b> replacing your own doctor.</p></div>
+      </div>
+      </div>
+  </section>
+
+  <!-- 8. CTA -->
+  <section class="cta-photo" id="start" aria-labelledby="cta-h">
+    <picture><source type="image/avif" srcset="images/about/about-cta-video-consultation-at-home.avif"><img class="bg" loading="lazy" src="images/about/about-cta-video-consultation-at-home.webp" width="2400" height="1599" alt="A tablet on a wooden table showing a doctor in a white coat on a video call, with a pill organiser beside it"></picture>
+    <div class="wrap">
+      <div class="cta-in" data-rv>
+        <p class="eyebrow">Take the next step</p>
+        <h2 id="cta-h">Ready to speak with a <em>specialist?</em></h2>
+        <p class="sub">Choose a speciality, see who you would consult and request a time that suits you.</p>
+        <div class="crow">
+          <a class="btn btn-light" routerLink="/doctors"><span>Request a Second Opinion</span><span class="ms" aria-hidden="true" style="font-size:18px">arrow_forward</span></a>
+          <a class="btn btn-outline" routerLink="/doctors">Find a specialist</a>
+        </div>
+        <ul class="assure" aria-label="What to expect">
+          <li><span class="ms" aria-hidden="true">check_circle</span>No payment is taken when you send a request</li>
+          <li><span class="ms" aria-hidden="true">check_circle</span>Your specialist confirms the time</li>
+          <li><span class="ms" aria-hidden="true">check_circle</span>Meet by video, from wherever you are</li>
+        </ul>
+        <p class="ask">Not ready yet? Write to the care desk at <a href="mailto:contact@waruwenjo.com">contact&#64;waruwenjo.com</a></p>
+      </div>
+    </div>
+    <p class="cta-cap">Illustrative stock photograph. Not a WaruWenJo patient or specialist.</p>
+  </section>
+</main>

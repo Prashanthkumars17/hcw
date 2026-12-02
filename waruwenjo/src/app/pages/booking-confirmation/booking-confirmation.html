@@ -1,0 +1,180 @@
+<div class="min-h-screen bg-[#FAF9F6]">
+  <header class="bg-[#FFFFFF] border-b border-[#E8EFF2]">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-[#EAF4F9] flex items-center justify-center flex-shrink-0">
+          <span class="material-symbols-outlined text-[24px] text-[#246F68]">
+            {{ isLoading ? 'hourglass_top' : (hasSubmission ? 'mark_email_read' : 'info') }}
+          </span>
+        </div>
+        <div>
+          <p class="text-xs font-bold text-[#3978A8] tracking-widest uppercase mb-1">Book a Consultation</p>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#123B56] tracking-tight leading-[1.15]">
+            {{ isLoading ? 'Loading...' : (hasSubmission ? 'Request Sent' : 'No Request to Show') }}
+          </h1>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+    @if (isLoading) {
+      <div class="max-w-2xl mx-auto text-center">
+        <div class="bg-[#FFFFFF] rounded-2xl border border-[#E8EFF2] p-8 sm:p-12">
+          <span class="material-symbols-outlined text-[48px] text-[#3978A8] block mb-4 animate-pulse">hourglass_top</span>
+          <h2 class="font-display text-xl font-bold text-[#163A50] mb-2">Loading your request...</h2>
+          <p class="text-[#526675]">Please wait while we retrieve your request details.</p>
+        </div>
+      </div>
+    } @else if (hasSubmission && request) {
+      <div class="max-w-2xl mx-auto space-y-6">
+        <!-- What happened -->
+        <section class="bg-[#FFFFFF] rounded-2xl border border-[#E8EFF2] p-6 sm:p-8">
+          <div class="flex items-start gap-3 mb-5">
+            <span class="material-symbols-outlined text-[22px] text-[#246F68] flex-shrink-0 mt-0.5">mark_email_read</span>
+            <div>
+              <h2 class="font-display text-lg font-bold text-[#163A50] mb-2">Your booking request has been sent</h2>
+              <p class="text-[#526675]">
+                We have passed your request to the doctor. It is
+                <span class="font-semibold text-[#163A50]">awaiting processing</span>
+                and is not yet a confirmed appointment.
+              </p>
+            </div>
+          </div>
+
+          <!-- Request reference -->
+          <dl class="rounded-xl border border-[#D9E5EA] bg-[#F3F8FB] p-4 space-y-3">
+            <div class="flex items-center justify-between gap-4">
+              <dt class="text-xs font-bold text-[#3978A8] tracking-widest uppercase">Request reference</dt>
+              <dd class="font-display text-base font-semibold text-[#123B56]">#{{ request.id }}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-4">
+              <dt class="text-xs font-bold text-[#3978A8] tracking-widest uppercase">Status</dt>
+              <dd>
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FDF6E9] px-3 py-1 text-sm font-semibold text-[#8A6116]">
+                  <span class="material-symbols-outlined text-[16px]">hourglass_top</span>
+                  {{ request.status }}
+                </span>
+              </dd>
+            </div>
+            @if (request.expected_at) {
+              <div class="flex items-center justify-between gap-4">
+                <dt class="text-xs font-bold text-[#3978A8] tracking-widest uppercase">Requested time</dt>
+                <dd class="font-display text-base font-semibold text-[#123B56]">{{ formatExpectedAt(request.expected_at) }}@if (timeZone) { <span class="text-sm font-normal text-[#718391] ml-1" data-testid="appointment-timezone">{{ timeZone }}</span>}</dd>
+              </div>
+            }
+            @if (request.expected_with) {
+              <div class="flex items-center justify-between gap-4">
+                <dt class="text-xs font-bold text-[#3978A8] tracking-widest uppercase">Doctor</dt>
+                <dd class="font-display text-base font-semibold text-[#123B56]">{{ request.expected_with.first_name }} {{ request.expected_with.last_name }}</dd>
+              </div>
+            }
+            @if (request.reason) {
+              <div class="flex items-center justify-between gap-4">
+                <dt class="text-xs font-bold text-[#3978A8] tracking-widest uppercase">Reason</dt>
+                <dd class="font-display text-base font-semibold text-[#123B56]">{{ request.reason.name }}</dd>
+              </div>
+            }
+          </dl>
+        </section>
+
+        <!-- What happens next -->
+        <section class="bg-[#FFFFFF] rounded-2xl border border-[#D9EFF6] p-6 sm:p-8">
+          <h2 class="font-display text-lg font-bold text-[#163A50] mb-3">What happens next</h2>
+          <ul class="space-y-3 text-[#526675]">
+            <li class="flex items-start gap-3">
+              <span class="material-symbols-outlined text-[20px] text-[#3978A8] flex-shrink-0 mt-0.5">schedule</span>
+              <span>The doctor reviews your request and either accepts or declines the time you asked for.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="material-symbols-outlined text-[20px] text-[#3978A8] flex-shrink-0 mt-0.5">notifications</span>
+              <span>You will be told the outcome from your account and by email or text message.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="material-symbols-outlined text-[20px] text-[#3978A8] flex-shrink-0 mt-0.5">event_busy</span>
+              <span>Nothing is held for you yet, so the time could still be offered to someone else.</span>
+            </li>
+          </ul>
+        </section>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <button
+            type="button"
+            (click)="goToDoctors()"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-display font-bold text-base transition-colors bg-[#123B56] hover:bg-[#0B2D42] text-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+          >
+            Find Another Doctor
+            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+          </button>
+        </div>
+
+        <p class="text-center text-sm text-[#718391]">
+          Keep this reference number if you need to contact us about this request.
+        </p>
+      </div>
+    } @else if (errorMessage) {
+      <div class="max-w-2xl mx-auto">
+        <section class="bg-[#FFFFFF] rounded-2xl border border-[#E8EFF2] p-8 sm:p-12 text-center">
+          <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-[#FDF3F3] flex items-center justify-center">
+            <span class="material-symbols-outlined text-[32px] text-[#C62828]">error_outline</span>
+          </div>
+
+          <h2 class="font-display text-xl font-bold text-[#163A50] mb-3">Unable to load request</h2>
+
+          <p class="text-[#526675] mb-8">{{ errorMessage }}</p>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button
+              type="button"
+              (click)="goToDoctors()"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold text-[#526675] hover:text-[#123B56] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+            >
+              Find a Doctor
+            </button>
+          </div>
+        </section>
+      </div>
+    } @else {
+      <div class="max-w-2xl mx-auto">
+        <section class="bg-[#FFFFFF] rounded-2xl border border-[#E8EFF2] p-8 sm:p-12 text-center">
+          <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-[#F3F8FB] flex items-center justify-center">
+            <span class="material-symbols-outlined text-[32px] text-[#3978A8]">info</span>
+          </div>
+
+          <h2 class="font-display text-xl font-bold text-[#163A50] mb-3">
+            {{ pendingDraft ? 'Your booking has not been sent yet' : 'There is no request to show' }}
+          </h2>
+
+          <p class="text-[#526675] mb-8">
+            @if (pendingDraft) {
+              You still have a booking in progress. Go back to the payment step to send it.
+            } @else {
+              This page only shows a request that was just submitted. Start from a doctor's
+              profile to book a consultation.
+            }
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            @if (pendingDraft) {
+              <button
+                type="button"
+                (click)="goToPayment()"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-display font-bold text-base transition-colors bg-[#123B56] hover:bg-[#0B2D42] text-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+              >
+                Continue Booking
+                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+              </button>
+            }
+            <button
+              type="button"
+              (click)="goToDoctors()"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold text-[#526675] hover:text-[#123B56] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+            >
+              Find a Doctor
+            </button>
+          </div>
+        </section>
+      </div>
+    }
+  </main>
+</div>

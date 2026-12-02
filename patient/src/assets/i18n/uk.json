@@ -232,7 +232,7 @@
     "knownSubtitle": "Нещодавно використані сервери",
     "emptyHint": "Немає налаштованих серверів. Додайте один нижче.",
     "addTitle": "Додати сервер",
-    "hostPlaceholder": "example.consult.hcw-at-home.com",
+    "hostPlaceholder": "example.consult.waruwenjo.com",
     "addButton": "Додати та підключитися",
     "confirmRemoveTitle": "Видалити сервер?",
     "confirmRemoveMessage": "Видалити {{host}} зі збережених серверів?",
@@ -251,7 +251,7 @@
       "expired": "Термін дії підпису цього сервера минув.",
       "invalid-signature": "Підпис цього сервера недійсний.",
       "identity-probe-failed": "Не вдалося зв’язатися з цим сервером для перевірки його ідентичності.",
-      "not-hcw-backend": "Цей сервер, схоже, не є екземпляром HCW."
+      "not-hcw-backend": "Цей сервер, схоже, не є екземпляром WaruWenJo."
     }
   },
   "profile": {

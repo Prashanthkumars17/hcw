@@ -313,6 +313,12 @@ export class LoginPage implements OnInit {
   }
 
   private navigateAfterAuth() {
+    const returnUrl = this.route.snapshot.queryParamMap.get("returnUrl");
+    if (returnUrl) {
+      window.location.href = returnUrl;
+      return;
+    }
+
     const action = this.route.snapshot.queryParamMap.get("action");
     const id = this.route.snapshot.queryParamMap.get("id");
 

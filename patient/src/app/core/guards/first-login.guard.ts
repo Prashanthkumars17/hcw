@@ -35,6 +35,13 @@ export class FirstLoginGuard implements CanActivate {
       return true;
     }
 
+    // A WaruWenJo hand-off carries an in-progress booking that must not be
+    // interrupted by onboarding; the booking wizard resumes it directly from
+    // the query parameters it was handed.
+    if (_state.url.includes('source=waruwenjo')) {
+      return true;
+    }
+
     if (user.is_first_login) {
       this.navCtrl.navigateRoot('/onboarding');
       return false;

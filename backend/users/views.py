@@ -43,6 +43,7 @@ from dj_rest_auth.views import LoginView as DjRestAuthLoginView
 from dj_rest_auth.views import PasswordChangeView as DjRestAuthPasswordChangeView
 from dj_rest_auth.views import PasswordResetView as DjRestAuthPasswordResetView
 from dj_rest_auth.views import PasswordResetConfirmView as DjRestAuthPasswordResetConfirmView
+from dj_rest_auth.jwt_auth import set_jwt_cookies
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
@@ -180,7 +181,7 @@ class SpecialityViewSet(viewsets.ReadOnlyModelViewSet):
         return Response(serializer.data)
 
     @extend_schema(
-        responses=UserDetailsSerializer(many=True),
+        responses=PublicPractitionerSerializer(many=True),
         parameters=[
             OpenApiParameter(
                 name="lat_min", description="Bounding box south latitude",
@@ -205,12 +206,15 @@ class SpecialityViewSet(viewsets.ReadOnlyModelViewSet):
         """Get doctors for this specialty"""
         specialty = self.get_object()
         doctors = User.objects.filter(
-            specialities=specialty, main_organisation__isnull=False
+            is_active=True,
+            is_practitioner=True,
+            specialities=specialty,
+            main_organisation__isnull=False
         ).select_related("main_organisation")
         doctors = self._filter_by_bounding_box(
             doctors, request, location_field="main_organisation__location"
         )
-        serializer = UserDetailsSerializer(doctors, many=True)
+        serializer = PublicPractitionerSerializer(doctors, many=True)
         return Response(serializer.data)
 
     @extend_schema(
@@ -1746,23 +1750,38 @@ class RegisterView(DjRestAuthRegisterView):
                 {"detail": "Registration is currently disabled."},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        super().create(request, *args, **kwargs)
 
-        # Send email verification message
         email = request.data.get("email")
-        if email:
-            user = User.objects.find_by_email(email)
-            if user and not user.email_verified:
-                user.email_verification_token = str(uuid.uuid4())
-                user.save(update_fields=["email_verification_token"])
-                Message.objects.create(
-                    sent_to=user,
-                    template_system_name="email_verification",
-                    content_type=ContentType.objects.get_for_model(user),
-                    object_id=user.pk,
-                    in_notification=False,
-                    additionnal_link_args={"token": user.email_verification_token},
-                )
+        existing_user = User.objects.find_by_email(email) if email else None
+
+        response = super().create(request, *args, **kwargs)
+
+        if existing_user is None:
+            # A brand-new account is created active (see RegisterSerializer.save)
+            # and dj-rest-auth has already built {user, access, refresh}. Attach
+            # the same cookies a normal login sets, so the patient is signed in
+            # immediately and email verification is not a prerequisite.
+            set_jwt_cookies(
+                response, response.data.get("access"), response.data.get("refresh")
+            )
+            response["Cache-Control"] = "no-store"
+            return response
+
+        # Duplicate email: keep the previous behaviour. An existing account that
+        # has not verified its address is sent a fresh verification link, and the
+        # response never reveals whether the address already existed. The account
+        # is never activated here and no authentication token is returned for it.
+        if not existing_user.email_verified:
+            existing_user.email_verification_token = str(uuid.uuid4())
+            existing_user.save(update_fields=["email_verification_token"])
+            Message.objects.create(
+                sent_to=existing_user,
+                template_system_name="email_verification",
+                content_type=ContentType.objects.get_for_model(existing_user),
+                object_id=existing_user.pk,
+                in_notification=False,
+                additionnal_link_args={"token": existing_user.email_verification_token},
+            )
 
         return Response(
             {

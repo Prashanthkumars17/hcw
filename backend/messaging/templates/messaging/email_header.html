@@ -1,0 +1,37 @@
+{# Shared e-mail header — included by every transactional e-mail. #}
+<tr>
+    <td class="email-pad" style="padding: 22px 32px 18px 32px; background-color: #FFFFFF;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+                {% if logo_mode == "url" and logo_url or has_logo %}
+                <td align="left" style="vertical-align: middle; width: 54px;">
+                    {% if email.website_url %}<a href="{{ email.website_url }}" style="text-decoration: none;">{% endif %}
+                    {% if logo_mode == "url" and logo_url %}
+                    <img class="email-logo" src="{{ logo_url }}" width="54" height="54" alt="{{ branding }}" style="display: block; width: 54px; height: 54px; border: 0;">
+                    {% else %}
+                    <img class="email-logo" src="cid:logo" width="54" height="54" alt="{{ branding }}" style="display: block; width: 54px; height: 54px; border: 0;">
+                    {% endif %}
+                    {% if email.website_url %}</a>{% endif %}
+                </td>
+                {% endif %}
+                <td align="left" style="vertical-align: middle; padding-left: {% if logo_mode == "url" and logo_url or has_logo %}13px{% else %}0{% endif %};">
+                    {% if email.website_url %}<a href="{{ email.website_url }}" style="text-decoration: none; color: #163A50;">{% endif %}
+                    <span class="email-brand-name" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 36px; line-height: 1.04; font-weight: 800; letter-spacing: -0.9px; color: #163A50;">{{ branding }}</span>
+                    {% if email.website_url %}</a>{% endif %}
+                </td>
+                {% if email.tagline %}
+                <td class="email-tagline" align="right" style="vertical-align: middle; padding-left: 16px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="right">
+                        <tr>
+                            <td bgcolor="#EAF4F9" style="border: 1px solid #D3E7F0; border-radius: 999px; padding: 7px 13px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 11px; line-height: 1.2; letter-spacing: 0.2px; color: #2A6B80; white-space: nowrap;">{{ email.tagline }}</td>
+                        </tr>
+                    </table>
+                </td>
+                {% endif %}
+            </tr>
+        </table>
+    </td>
+</tr>
+<tr>
+    <td style="height: 3px; line-height: 3px; font-size: 0; background-color: {{ primary_color }};">&nbsp;</td>
+</tr>

@@ -31,6 +31,8 @@ urlpatterns = [
     path('auth/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('auth/token/verify/', TokenVerifyView.as_view(), name='token_verify'),
     path('auth/token/', views.AnonymousTokenAuthView.as_view(), name='anonymous_token_auth'),
+    path('auth/handoff/', views.AuthHandoffCreateView.as_view(), name='auth_handoff_create'),
+    path('auth/handoff/redeem/', views.AuthHandoffRedeemView.as_view(), name='auth_handoff_redeem'),
     path('auth/registration/', RegisterView.as_view(), name='rest_register'),
     path('auth/verify-email/', EmailVerifyView.as_view(), name='email_verify'),
 ]

@@ -44,12 +44,19 @@ from rest_framework import filters, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny, IsAuthenticated
+from core.throttling import GuestBookingThrottle
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .fhir import AppointmentFhirMapper, EncounterFhirMapper, PrescriptionFhirMapper
 from fhir_server.mixins import FhirViewSetMixin
 from .filters import AppointmentFilter, ConsultationFilter, ReminderFilter
+from .guest_booking import (
+    BookingDetailsMismatch,
+    GuestContactUnavailable,
+    SlotUnavailable,
+    complete_guest_booking,
+)
 from .models import (
     Appointment,
     AppointmentStatus,
@@ -66,6 +73,7 @@ from .models import (
     Request,
     RequestStatus,
     Type,
+    SlotReservation,
 )
 from .paginations import ConsultationPagination
 from .permissions import IsPractitioner
@@ -87,6 +95,7 @@ from .serializers import (
     ReminderSerializer,
     ReminderOccurrenceSerializer,
     RequestSerializer,
+    GuestBookingSerializer,
 )
 
 User = get_user_model()
@@ -1378,8 +1387,10 @@ class RequestViewSet(CreatedByMixin, viewsets.ModelViewSet):
         if not user.is_authenticated:
             return Request.objects.none()
 
-        # Users can see requests they created
-        return Request.objects.filter(created_by=user)
+        # Users can see requests they created OR where they are the expected practitioner
+        return Request.objects.filter(
+            Q(created_by=user) | Q(expected_with=user)
+        ).distinct()
 
     @extend_schema(responses=RequestSerializer)
     @action(detail=True, methods=["post"])
@@ -1398,6 +1409,73 @@ class RequestViewSet(CreatedByMixin, viewsets.ModelViewSet):
 
         serializer = self.get_serializer(consultation_request)
         return Response(serializer.data)
+
+
+class GuestBookingView(APIView):
+    """Books a slot for a patient without an account, in one call.
+
+    The guest identity is created here and nowhere else: it is a temporary HCW
+    user with no usable password, so guest booking never produces an account
+    anybody can sign in to. Its email is claimed only for the life of this
+    booking — an address that already belongs to an account makes the request
+    fail with 409, which keeps a guest's history out of somebody's existing
+    account.
+    """
+
+    permission_classes = [AllowAny]
+    throttle_classes = [GuestBookingThrottle]
+    throttle_scope = "guest_booking"
+
+    @extend_schema(
+        request=GuestBookingSerializer,
+        responses={201: RequestSerializer},
+        description=(
+            "Book a slot for a guest. `booking_token` makes the call idempotent: "
+            "repeating it returns the request it already created, unless the "
+            "details differ, and a replay is never refused by the rate limit."
+        ),
+    )
+    def post(self, request):
+        serializer = GuestBookingSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        try:
+            booking = complete_guest_booking(
+                booking_token=data["booking_token"],
+                guest=data["guest"],
+                doctor_id=data["doctor_id"],
+                reason_id=data["reason_id"],
+                slot_date=data["date"],
+                start_time=data["start_time"],
+                end_time=data["end_time"],
+                timezone_offset=data["timezone_offset"],
+                guest_timezone=data.get("timezone"),
+            )
+        except SlotUnavailable as exc:
+            # The slot was taken while the guest was filling in their details.
+            # A code distinguishes it from the contact conflict below, because
+            # both are a conflict and only one of them is about the patient.
+            return Response(
+                {"detail": str(exc), "code": "slot_unavailable"},
+                status=status.HTTP_409_CONFLICT,
+            )
+        except GuestContactUnavailable as exc:
+            # The contact details already belong to an existing account, so the
+            # patient is asked to sign in instead of booking as a guest.
+            return Response(
+                {"detail": str(exc), "code": "contact_unavailable"},
+                status=status.HTTP_409_CONFLICT,
+            )
+        except BookingDetailsMismatch as exc:
+            # The token belongs to a different booking, so it is refused rather
+            # than answered with that other booking.
+            return Response(
+                {"detail": str(exc), "code": "token_mismatch"},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(RequestSerializer(booking).data, status=status.HTTP_201_CREATED)
 
 
 class ReasonSlotsView(APIView):
@@ -1556,6 +1634,17 @@ class ReasonSlotsView(APIView):
                     appointment_lookup[practitioner_id] = []
                 appointment_lookup[practitioner_id].append((apt_start, apt_end))
 
+        # A slot a guest is being held for is not on offer: it is theirs for the
+        # next few minutes. Expired holds are excluded by the same query that
+        # makes them inactive, so a lapsed hold frees the slot on its own.
+        held_reservations = SlotReservation.objects.filter(
+            status=SlotReservation.Status.active,
+            expires_at__gt=timezone.now(),
+            expected_with_id__in=[p.id for p in practitioners],
+            expected_at__date__gte=from_date,
+            expected_at__date__lt=end_date,
+        )
+
         available_slots = []
         seen_slots = set()
 
@@ -1649,7 +1738,20 @@ class ReasonSlotsView(APIView):
                                 slot_conflicts = True
                                 break
 
-                        if not slot_conflicts:
+                        # A live guest hold claims the slot exactly as an
+                        # appointment does, so it is not offered to anyone else.
+                        slot_held = False
+                        for held in held_reservations:
+                            if held.expected_with_id != practitioner.id:
+                                continue
+                            if (
+                                slot_start_aware < held.expected_end_at
+                                and slot_end_aware > held.expected_at
+                            ):
+                                slot_held = True
+                                break
+
+                        if not slot_conflicts and not slot_held:
                             slot_key = (target_date, current_time, practitioner.id)
 
                             if slot_key not in seen_slots:
@@ -1670,10 +1772,23 @@ class ReasonSlotsView(APIView):
                         current_time = slot_end_time
 
         # Convert slots to patient's timezone
+        requested_timezone = request.query_params.get("timezone")
         if request.user.is_authenticated:
             patient_timezone = request.user.timezone or settings.TIME_ZONE
+            # A signed-in caller is answered in the profile timezone, which the
+            # booking API also reads `expected_at` in. Only a client that sends
+            # `tz_override` (WaruWenJo, which hands the exact instant over with
+            # `slot_tz`) asks for its own zone; the HCW apps always send
+            # `timezone` and must keep the profile zone. Display only: the
+            # profile timezone is never modified.
+            if requested_timezone and request.query_params.get("tz_override") in ("1", "true"):
+                try:
+                    ZoneInfo(requested_timezone)
+                    patient_timezone = requested_timezone
+                except Exception:
+                    pass
         else:
-            patient_timezone = request.query_params.get("timezone") or settings.TIME_ZONE
+            patient_timezone = requested_timezone or settings.TIME_ZONE
         try:
             patient_tz = ZoneInfo(patient_timezone)
         except Exception:
@@ -1699,6 +1814,12 @@ class ReasonSlotsView(APIView):
                 "date": slot_start_patient.date().isoformat(),
                 "start_time": slot_start_patient.time().isoformat(),
                 "end_time": slot_end_patient.time().isoformat(),
+                # The zone `date`/`start_time`/`end_time` are expressed in: the
+                # signed-in patient's profile zone (or the `timezone` query
+                # parameter when `tz_override` is sent), or the `timezone` query
+                # parameter for an anonymous caller. Without it a client cannot
+                # tell which of the two the server applied.
+                "timezone": getattr(patient_tz, "key", settings.TIME_ZONE),
                 "duration": slot.duration,
                 "user_id": slot.user_id,
                 "user_email": slot.user_email,

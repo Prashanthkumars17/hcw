@@ -35,7 +35,7 @@ class Main(BaseMessagingProvider):
 
         payload = json.dumps(
             {
-                "title": message.render_subject or "HCW@Home",
+                "title": message.render_subject or "WaruWenJo",
                 "body": message.render_content or "",
                 "icon": "/assets/icons/icon-192x192.png",
                 "badge": "/assets/icons/icon-72x72.png",

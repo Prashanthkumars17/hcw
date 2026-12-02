@@ -1,0 +1,147 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<title>{{ subject }}</title>
+<!--[if mso]>
+<noscript>
+    <xml>
+        <o:OfficeDocumentSettings>
+            <o:PixelsPerInch>96</o:PixelsPerInch>
+        </o:OfficeDocumentSettings>
+    </xml>
+</noscript>
+<![endif]-->
+<style>
+    html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        background-color: #EEF5F9;
+    }
+
+    body {
+        -webkit-text-size-adjust: 100%;
+        -ms-text-size-adjust: 100%;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    table {
+        border-collapse: collapse !important;
+    }
+
+    img {
+        border: 0;
+        outline: none;
+        text-decoration: none;
+        -ms-interpolation-mode: bicubic;
+    }
+
+    a {
+        text-decoration: none;
+    }
+
+    .email-link {
+        color: #D9E5EA;
+        text-decoration: none;
+    }
+
+    .email-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Middle-section typography. Inline styles on the container provide the
+       fallback; these rules keep the 13 Jinja bodies consistent. */
+    .email-body-content p {
+        margin: 0 0 14px 0;
+        font-size: 15px;
+        line-height: 1.7;
+        color: #4A5F6E;
+    }
+
+    .email-body-content p:last-child {
+        margin-bottom: 0;
+    }
+
+    .email-body-content h1,
+    .email-body-content h2 {
+        margin: 0 0 14px 0;
+        font-size: 24px;
+        line-height: 1.3;
+        font-weight: 800;
+        letter-spacing: -0.3px;
+        color: #163A50;
+    }
+
+    .email-body-content strong {
+        color: #163A50;
+        font-weight: 700;
+    }
+
+    .email-body-content a {
+        color: {{ primary_color }};
+        text-decoration: underline;
+    }
+
+    .email-body-content ul {
+        margin: 0 0 14px 0;
+        padding: 0 0 0 20px;
+    }
+
+    .email-body-content li {
+        margin: 0 0 6px 0;
+        font-size: 15px;
+        line-height: 1.7;
+        color: #4A5F6E;
+    }
+
+    @media only screen and (max-width: 620px) {
+        .email-shell {
+            width: 100% !important;
+            border-radius: 0 !important;
+        }
+
+        .email-pad {
+            padding-left: 20px !important;
+            padding-right: 20px !important;
+        }
+
+        .email-tagline {
+            display: none !important;
+        }
+
+        .email-brand-name {
+            font-size: 30px !important;
+            letter-spacing: -0.7px !important;
+        }
+
+        .email-logo {
+            width: 46px !important;
+            height: 46px !important;
+        }
+
+        .email-h1 {
+            font-size: 22px !important;
+            line-height: 1.28 !important;
+        }
+
+        .email-btn {
+            display: block !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+        }
+
+        .email-detail-row {
+            display: block !important;
+            width: 100% !important;
+            padding-right: 0 !important;
+        }
+
+        .email-illustration {
+            width: 112px !important;
+            height: 75px !important;
+        }
+    }
+</style>

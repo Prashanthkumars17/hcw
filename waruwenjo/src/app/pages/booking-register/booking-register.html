@@ -1,0 +1,155 @@
+<div class="min-h-screen bg-[#FAF9F6]">
+  <!-- Page Header -->
+  <header class="bg-[#FFFFFF] border-b border-[#E8EFF2]">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+      <div class="flex items-center gap-4">
+        <button
+          type="button"
+          (click)="goBackToPayment()"
+          class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#F3F8FB] text-[#123B56] border border-[#D9E5EA] hover:bg-[#EAF4F9] hover:border-[#3978A8] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+          aria-label="Back"
+        >
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        </button>
+        <div>
+          <p class="text-xs font-bold text-[#3978A8] tracking-widest uppercase mb-1">Book a Consultation</p>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#123B56] tracking-tight leading-[1.15]">
+            Create Your Account
+          </h1>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+    <div class="max-w-md mx-auto">
+        <!-- Booking preserved notice -->
+        <div class="mb-6 flex items-start gap-3 rounded-xl border border-[#D9E5EA] bg-[#EAF4F9] p-4">
+          <span class="material-symbols-outlined text-[20px] text-[#3978A8] flex-shrink-0 mt-0.5">event_available</span>
+          <p class="text-sm text-[#163A50]">
+            Your selected appointment and details are saved. Create your account and we'll take you straight back to your booking.
+          </p>
+        </div>
+
+        <div class="bg-[#FFFFFF] rounded-2xl border border-[#E8EFF2] p-6 sm:p-8">
+          <!-- Feedback -->
+          @if (errorMessage) {
+            <div class="mb-5 flex items-start gap-3 rounded-xl border border-[#F0C9C9] bg-[#FDF3F3] p-4" role="alert">
+              <span class="material-symbols-outlined text-[20px] text-[#C62828] flex-shrink-0 mt-0.5">error_outline</span>
+              <p class="text-sm text-[#C62828]">{{ errorMessage }}</p>
+            </div>
+          }
+
+          <form (ngSubmit)="submit()" #registerForm="ngForm" class="space-y-5">
+            <!-- First Name -->
+            <div>
+              <label for="firstName" class="block text-sm font-medium text-[#163A50] mb-1.5">First Name <span class="text-[#C62828]">*</span></label>
+              <input
+                type="text"
+                id="firstName"
+                name="firstName"
+                [(ngModel)]="firstName"
+                required
+                autocomplete="given-name"
+                placeholder="Jane"
+                class="w-full px-4 py-3 rounded-xl border border-[#D9E5EA] bg-[#FFFFFF] text-[#163A50] placeholder-[#9AA8B2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+              />
+            </div>
+
+            <!-- Last Name -->
+            <div>
+              <label for="lastName" class="block text-sm font-medium text-[#163A50] mb-1.5">Last Name <span class="text-[#C62828]">*</span></label>
+              <input
+                type="text"
+                id="lastName"
+                name="lastName"
+                [(ngModel)]="lastName"
+                required
+                autocomplete="family-name"
+                placeholder="Doe"
+                class="w-full px-4 py-3 rounded-xl border border-[#D9E5EA] bg-[#FFFFFF] text-[#163A50] placeholder-[#9AA8B2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+              />
+            </div>
+
+            <!-- Email -->
+            <div>
+              <label for="register-email" class="block text-sm font-medium text-[#163A50] mb-1.5">Email Address <span class="text-[#C62828]">*</span></label>
+              <input
+                type="email"
+                id="register-email"
+                name="email"
+                [(ngModel)]="email"
+                required
+                email
+                autocomplete="email"
+                placeholder="you@example.com"
+                class="w-full px-4 py-3 rounded-xl border border-[#D9E5EA] bg-[#FFFFFF] text-[#163A50] placeholder-[#9AA8B2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+              />
+              <p class="mt-1.5 text-sm text-[#718391]">
+                We'll send a verification link to this address.
+              </p>
+            </div>
+
+            <!-- Password -->
+            <div>
+              <label for="register-password" class="block text-sm font-medium text-[#163A50] mb-1.5">Password <span class="text-[#C62828]">*</span></label>
+              <input
+                type="password"
+                id="register-password"
+                name="password"
+                [(ngModel)]="password"
+                required
+                autocomplete="new-password"
+                placeholder="Choose a password"
+                class="w-full px-4 py-3 rounded-xl border border-[#D9E5EA] bg-[#FFFFFF] text-[#163A50] placeholder-[#9AA8B2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+              />
+            </div>
+
+            <!-- Confirm Password -->
+            <div>
+              <label for="confirmPassword" class="block text-sm font-medium text-[#163A50] mb-1.5">Confirm Password <span class="text-[#C62828]">*</span></label>
+              <input
+                type="password"
+                id="confirmPassword"
+                name="confirmPassword"
+                [(ngModel)]="confirmPassword"
+                required
+                autocomplete="new-password"
+                placeholder="Repeat your password"
+                class="w-full px-4 py-3 rounded-xl border border-[#D9E5EA] bg-[#FFFFFF] text-[#163A50] placeholder-[#9AA8B2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+                [class.border-[#C62828]]="!passwordsMatch"
+              />
+              @if (!passwordsMatch) {
+                <p class="mt-1.5 text-sm text-[#C62828]">Passwords do not match.</p>
+              }
+            </div>
+
+            <button
+              type="submit"
+              [disabled]="!canSubmit"
+              class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-display font-bold text-base transition-colors bg-[#123B56] hover:bg-[#0B2D42] text-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              @if (isSubmitting) {
+                <span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>
+                Creating account…
+              } @else {
+                Create Account
+                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+              }
+            </button>
+          </form>
+
+          <p class="mt-6 text-center text-sm text-[#526675]">
+            Already have an account?
+            <button
+              type="button"
+              (click)="goToLogin()"
+              class="font-bold text-[#3978A8] hover:text-[#123B56] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2 rounded-lg"
+            >
+              Sign in
+            </button>
+          </p>
+        </div>
+    </div>
+  </main>
+</div>

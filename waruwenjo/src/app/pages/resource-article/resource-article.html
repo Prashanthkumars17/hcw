@@ -1,0 +1,65 @@
+<div class="progress" aria-hidden="true"><i [style.width.%]="progress()"></i></div>
+<main id="main">
+@if (article(); as a) {
+  @if (body(); as b) {
+  <section class="a-top">
+    <div class="wrap">
+      <nav class="crumb" aria-label="Breadcrumb"><a routerLink="/resources">Resources</a><span class="ms" aria-hidden="true">chevron_right</span><a routerLink="/resources" fragment="latest">{{ cats[a.c] }}</a><span class="ms" aria-hidden="true">chevron_right</span><span>{{ a.t }}</span></nav>
+      <div class="a-head">
+        <span class="chipx"><span class="ms" aria-hidden="true">menu_book</span>{{ cats[a.c] }}</span>
+        <h1>{{ a.t }}</h1>
+        <p class="a-dek">{{ b.dek }}</p>
+        <div class="a-by">
+          <div><b>Source</b><span><span>WaruWenJo blog</span></span></div>
+          <div><b>Published</b><span><span>{{ a.dt }}</span></span></div>
+          <div><b>Reading time</b><span><span>{{ a.m }} min (original)</span></span></div>
+          <div><b>Medical review</b><span><span>Not recorded</span></span></div>
+        </div>
+        <div class="a-ext"><a class="btn btn-ghost" [href]="blogBase + a.s" target="_blank" rel="noopener noreferrer"><span>Read the original on waruwenjo.com</span><span class="ms" aria-hidden="true" style="font-size: 18px">open_in_new</span></a><a class="link" routerLink="/resources">Back to Resources</a></div>
+      </div>
+      <figure class="a-hero" style="margin-top: 1.5rem"><picture><source type="image/avif" [attr.srcset]="a.img | avif"><img [src]="a.img" width="1000" height="667" alt=""></picture></figure>
+      <p class="cap">Illustrative stock photograph.</p>
+      <div class="a-layout">
+        <aside class="toc-d" aria-label="Table of contents"><h4>In this article</h4>
+          <ol>@for (s of b.secs; track $index; let i = $index) {<li><a [href]="'#s' + i" [class.on]="active() === i" (click)="jump('s' + i, $event)">{{ s.h }}</a></li>}</ol>
+        </aside>
+        <details class="toc-m"><summary>In this article</summary>
+          <ol>@for (s of b.secs; track $index; let i = $index) {<li><a [href]="'#s' + i" (click)="jump('s' + i, $event)">{{ s.h }}</a></li>}</ol>
+        </details>
+        <article class="prose" id="prose">
+          <div class="take"><h3><span class="ms" aria-hidden="true" style="color: var(--teal-deep)">lightbulb</span>Key takeaways</h3><ul>@for (x of b.take; track $index) {<li>{{ x }}</li>}</ul></div>
+          @for (s of b.secs; track $index; let i = $index) {
+            <h2 [id]="'s' + i">{{ s.h }}</h2>
+            @for (x of s.p ?? []; track $index) {<p>{{ x }}</p>}
+            @if (s.steps) {<ol class="steps">@for (x of s.steps; track $index) {<li><div><strong>{{ x[0] }}</strong><span>{{ x[1] }}</span></div></li>}</ol>}
+            @if (s.qs) {<ol class="steps">@for (x of s.qs; track $index) {<li><div><strong>{{ x[0] }}</strong><span>{{ x[1] }}</span></div></li>}</ol>}
+            @if (s.ul) {<ul>@for (x of s.ul; track $index) {<li>{{ x }}</li>}</ul>}
+            @if (s.quote) {<blockquote class="pull">{{ s.quote }}</blockquote>}
+            @if (s.chips) {<figure class="fig"><div class="box"><strong style="font-family: var(--font-display); color: var(--navy)">What can shape your recovery</strong><div class="fchips">@for (x of s.chips; track $index) {<span>{{ x }}</span>}</div></div><figcaption>{{ s.chipcap }}</figcaption></figure>}
+            @for (x of s.p2 ?? []; track $index) {<p>{{ x }}</p>}
+            @if (s.tool) {<p style="font-family: var(--font-body)"><a class="btn btn-navy" routerLink="/resources" fragment="guides" style="padding: .8rem 1.3rem; font-size: .9rem"><span class="ms" aria-hidden="true" style="font-size: 18px">quiz</span>Build your own question list</a></p>}
+          }
+          <div class="src-box"><h3>Source and references</h3><p>Adapted from “{{ a.t }}” on the WaruWenJo blog (<a [href]="blogBase + a.s" target="_blank" rel="noopener noreferrer">read the original</a>), published {{ a.dt }}. {{ b.note }} The original cites no clinical references, so none are listed here. Medical review is not recorded.</p></div>
+          <div class="discl"><b>Medical disclaimer.</b> This article is general education. It is not individual medical advice, diagnosis or treatment. Speak to your own qualified doctor about your situation. <a routerLink="/medical-disclaimer">Read the full Medical Disclaimer</a>.</div>
+          <div class="in-cta"><h3>Want another specialist to look at your reports?</h3><p>Request a second opinion on WaruWenJo and share your questions with a specialist.</p><div><a class="btn btn-light" routerLink="/doctors"><span>Request a Second Opinion</span><span class="ms" aria-hidden="true" style="font-size: 18px">arrow_forward</span></a></div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section class="rel"><div class="wrap"><h2 class="h2">Keep reading</h2>
+    <div class="l-top">
+      @for (r of related(); track r.k) {
+        <article class="c side-c">
+          <div class="c-img"><picture><source type="image/avif" [attr.srcset]="r.img | avif"><img loading="lazy" [src]="r.img" alt="" aria-hidden="true"></picture></div>
+          <div class="c-b"><span class="cat">{{ cats[r.c] }}</span>
+            <h3>@if (r.read) { <a class="stretch" [routerLink]="['/resources', r.k]">{{ r.t }}</a> } @else { <a class="stretch" [href]="blogBase + r.s" target="_blank" rel="noopener noreferrer">{{ r.t }}<span style="position: absolute; left: -9999px"> (opens waruwenjo.com in a new tab)</span></a> }</h3>
+            <p class="d">{{ r.d }}</p>
+            <div class="c-meta"><span class="dt">{{ r.dt }} · {{ r.m }} min read</span>@if (r.read) { <span class="how here"><span class="ms" aria-hidden="true">auto_stories</span>Read here</span> } @else { <span class="how"><span class="ms" aria-hidden="true">open_in_new</span>On waruwenjo.com</span> }</div>
+          </div>
+        </article>
+      }
+    </div>
+  </div></section>
+  }
+}
+</main>

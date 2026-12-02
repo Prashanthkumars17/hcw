@@ -108,9 +108,10 @@ class Main(BaseMediaserver):
 
     def _build_response(self, room_uuid, user) -> dict:
         room_name = str(room_uuid)
+        frontend_url = getattr(settings, "LIVEKIT_URL_FRONTEND", "") or self.server.url
         return {
             "provider": self.name,
-            "url": self.server.url,
+            "url": frontend_url,
             "token": self._build_jwt(room_name, user),
             "room": room_name,
         }

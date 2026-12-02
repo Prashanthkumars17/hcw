@@ -1,0 +1,125 @@
+<a class="skip" href="#main" (click)="jump('main', $event)">Skip to main content</a>
+<main id="main" tabindex="-1">
+    <div class="hero"><div class="wrap"><div class="wrap-in hero-in">
+    <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a routerLink="/">Home</a></li><li aria-hidden="true"><span class="ms">chevron_right</span></li><li aria-current="page">Contact Us</li></ol></nav>
+    <span class="eyebrow"><span class="ms" style="font-size:17px" aria-hidden="true">headset_mic</span>Patient Support</span>
+    <h1>Contact <span class="hl">WaruWenJo</span></h1>
+    <p class="lead">Have a question about getting a Second Medical Opinion or need assistance with an existing request? Reach out to our team using the contact details or enquiry form below.</p>
+  </div></div></div>
+
+    <section class="sec" id="contact"><div class="wrap"><div class="wrap-in grid-main">
+    <div class="rv">
+      <h2 class="h2">Get in touch</h2>
+      <p class="sub">Use whichever way suits you. For general questions, email is usually the easiest place to start.</p>
+      <div class="cards" style="margin-top:22px">
+        <div class="ccard">
+          <span class="cicon"><span class="ms" aria-hidden="true">call</span></span>
+          <div class="cbody">
+            <h3>Call us</h3>
+            <a class="val" href="tel:+917349251395">+91 7349251395</a>
+            <div class="cact"><button type="button" (click)="copy('+91 7349251395', $event)"><span class="ms" aria-hidden="true">content_copy</span><span>Copy number</span></button></div>
+          </div>
+        </div>
+        <div class="ccard">
+          <span class="cicon"><span class="ms" aria-hidden="true">mail</span></span>
+          <div class="cbody">
+            <h3>Email us</h3>
+            <a class="val" href="mailto:contact&#64;waruwenjo.com">contact&#64;waruwenjo.com</a>
+            <div class="cact"><button type="button" (click)="copy('contact&#64;waruwenjo.com', $event)"><span class="ms" aria-hidden="true">content_copy</span><span>Copy address</span></button></div>
+          </div>
+        </div>
+        <div class="ccard">
+          <span class="cicon"><span class="ms" aria-hidden="true">location_on</span></span>
+          <div class="cbody">
+            <h3>Visit us</h3>
+            <address>132/6, Navodayanagar,<br>J P Nagar,<br>Bangalore, Karnataka 560078,<br>India</address>
+            <div class="cact"><a href="#location" (click)="jump('location', $event)" style="color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px">Location details<span class="ms" aria-hidden="true">arrow_downward</span></a></div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><span class="ms" aria-hidden="true">info</span><span>Second opinions are arranged online through scheduled virtual consultations.</span></p>
+    </div>
+
+    <div class="fcard rv" id="enquiry" aria-labelledby="fh" [class.state-ok]="sent()">
+      <h2 class="h2" id="fh" style="font-size:clamp(1.4rem,2.2vw,1.8rem)">Send Us an Enquiry</h2>
+      <p class="sub">Tell us how we can help. Share your enquiry and our team can direct it to the appropriate channel.</p>
+
+      <div class="stat ok" id="stOk" role="status" tabindex="-1"><span class="ms" aria-hidden="true">mail</span><div><b>Your email is ready to send.</b><p>We opened your email app with the details you entered. Press send there to submit your enquiry. If nothing opened, write to contact&#64;waruwenjo.com directly.</p><button type="button" (click)="editAgain()">Edit enquiry</button></div></div>
+
+      <form #form novalidate (submit)="onSubmit($event, form)" (input)="onChange($event)" (change)="onChange($event)">
+        <div class="summary" id="summary" role="alert" tabindex="-1" [class.show]="summaryItems().length > 0">
+          <span class="ms" aria-hidden="true">error</span>
+          <div><b>{{ summaryItems().length === 1 ? '1 field needs your attention' : summaryItems().length + ' fields need your attention' }}</b>
+            <ul>@for (item of summaryItems(); track item.id) {<li><a [href]="'#' + item.id" (click)="focusField(item.id, $event)">{{ item.label }}: {{ item.message }}</a></li>}</ul></div></div>
+
+        <div class="fgrid">
+          <div class="fld" [class.bad]="errors()['name']"><label for="name">Full name<span class="req" aria-hidden="true">*</span></label>
+            <input class="in" id="name" [attr.aria-invalid]="errors()['name'] ? 'true' : null" name="name" type="text" autocomplete="name" placeholder="As you would like us to address you" required aria-describedby="e-name">
+            <div class="err" id="e-name"><span class="ms" aria-hidden="true">error</span><span>Enter your full name.</span></div></div>
+          <div class="fld" [class.bad]="errors()['email']"><label for="email">Email address<span class="req" aria-hidden="true">*</span></label>
+            <input class="in" id="email" [attr.aria-invalid]="errors()['email'] ? 'true' : null" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name&#64;example.com" required aria-describedby="e-email">
+            <div class="err" id="e-email"><span class="ms" aria-hidden="true">error</span><span>Enter a valid email address, for example name&#64;example.com.</span></div></div>
+          <div class="fld" [class.bad]="errors()['phone']"><label for="phone">Phone number<span class="opt">(optional)</span></label>
+            <div class="phone">
+              <select class="in" id="cc" name="cc" aria-label="Country code" autocomplete="tel-country-code"><option value="+91">+91 IN</option><option value="+44">+44 UK</option><option value="+1">+1 US/CA</option><option value="+971">+971 AE</option><option value="+65">+65 SG</option><option value="+61">+61 AU</option><option value="+49">+49 DE</option></select>
+              <input class="in" id="phone" [attr.aria-invalid]="errors()['phone'] ? 'true' : null" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Phone number" aria-describedby="e-phone">
+            </div>
+            <div class="err" id="e-phone"><span class="ms" aria-hidden="true">error</span><span>Enter digits only, between 6 and 15 numbers.</span></div></div>
+          <div class="fld" [class.bad]="errors()['type']"><label for="type">Enquiry type<span class="req" aria-hidden="true">*</span></label>
+            <select class="in" id="type" [attr.aria-invalid]="errors()['type'] ? 'true' : null" name="type" required aria-describedby="e-type">
+              <option value="">Select an enquiry type</option>
+              <option>New Second Medical Opinion Enquiry</option><option>Existing Request or Consultation</option><option>Payment and Refund Assistance</option><option>Technical Assistance</option><option>General Enquiry</option><option>Partnership or Business Enquiry</option><option>Other</option>
+            </select>
+            <div class="err" id="e-type"><span class="ms" aria-hidden="true">error</span><span>Choose the enquiry type that fits best.</span></div></div>
+          <div class="fld span2" [class.bad]="errors()['subject']"><label for="subject">Subject<span class="req" aria-hidden="true">*</span></label>
+            <input class="in" id="subject" [attr.aria-invalid]="errors()['subject'] ? 'true' : null" name="subject" type="text" placeholder="A short summary of your enquiry" required aria-describedby="e-subject">
+            <div class="err" id="e-subject"><span class="ms" aria-hidden="true">error</span><span>Add a short subject.</span></div></div>
+          <div class="fld span2" [class.bad]="errors()['message']"><label for="message">Message<span class="req" aria-hidden="true">*</span></label>
+            <textarea class="in" id="message" [attr.aria-invalid]="errors()['message'] ? 'true' : null" name="message" placeholder="How can we help?" required aria-describedby="e-message"></textarea>
+            <div class="err" id="e-message"><span class="ms" aria-hidden="true">error</span><span>Write a message so we know how to help.</span></div></div>
+          <div class="span2 sens"><span class="ms" aria-hidden="true">lock</span><p style="margin:0">Please do not include sensitive medical records, prescriptions or confidential health information in this general enquiry form. Use the appropriate secure Second Opinion process to submit medical documents.</p></div>
+          <div class="fld span2" [class.bad]="errors()['privacy']"><div class="check"><input type="checkbox" id="privacy" [attr.aria-invalid]="errors()['privacy'] ? 'true' : null" name="privacy" required aria-describedby="e-privacy"><label for="privacy">I have read and understood the <a routerLink="/privacy-policy" target="_blank">Privacy Policy</a> and agree to the handling of my information as described in it.</label></div>
+            <div class="err" id="e-privacy"><span class="ms" aria-hidden="true">error</span><span>Please confirm that you have read the Privacy Policy.</span></div></div>
+        </div>
+
+        <div class="submit" style="margin-top:22px">
+          <button class="btn-primary" id="sendBtn" type="submit"><span id="sendTxt">Continue to email</span><span class="ms" aria-hidden="true">arrow_forward</span></button>
+          <span class="help" style="margin:0"><span class="req" aria-hidden="true">*</span> Required</span>
+        </div>
+      </form>
+
+          </div>
+  </div></div></section>
+
+    <section class="band sec" id="location"><div class="wrap"><div class="wrap-in loc">
+    <div class="rv">
+      <span class="eyebrow">Bangalore, India</span>
+      <h2 class="h2" style="margin-top:8px">Our Location</h2>
+      <address><span class="ms" aria-hidden="true">location_on</span><span>132/6, Navodayanagar,<br>J P Nagar,<br>Bangalore, Karnataka 560078,<br>India</span></address>
+      <p>Second opinions are provided through scheduled virtual consultations. Please use the enquiry form, email or phone above to reach us.</p>
+    </div>
+    <div class="entity rv">
+      <dl>
+        <div><dt>Brand</dt><dd>WaruWenJo</dd></div>
+        <div><dt>Based in</dt><dd>Bangalore, Karnataka, India</dd></div>
+        </dl>
+    </div>
+  </div></div></section>
+
+    <section class="sec" id="help"><div class="wrap"><div class="wrap-in rv">
+    <h2 class="h2">Looking for Something Specific?</h2>
+    <p class="sub">Many common questions are already answered. These pages may save you a message.</p>
+    <div class="links">
+      <a class="lk" routerLink="/faqs"><span class="ic"><span class="ms" aria-hidden="true">help</span></span><span><b>FAQs</b><small>Answers to common questions</small></span><span class="ms go" aria-hidden="true">arrow_forward</span></a>
+      <a class="lk" routerLink="/" fragment="how-it-works"><span class="ic"><span class="ms" aria-hidden="true">assignment</span></span><span><b>How to request a Second Medical Opinion</b><small>The steps from start to finish</small></span><span class="ms go" aria-hidden="true">arrow_forward</span></a>
+      <a class="lk" routerLink="/privacy-policy"><span class="ic"><span class="ms" aria-hidden="true">shield_lock</span></span><span><b>Privacy Policy</b><small>How your information is handled</small></span><span class="ms go" aria-hidden="true">arrow_forward</span></a>
+      <a class="lk" routerLink="/terms"><span class="ic"><span class="ms" aria-hidden="true">gavel</span></span><span><b>Terms &amp; Conditions</b><small>The terms of using the service</small></span><span class="ms go" aria-hidden="true">arrow_forward</span></a>
+      <a class="lk" routerLink="/medical-disclaimer"><span class="ic"><span class="ms" aria-hidden="true">medical_information</span></span><span><b>Medical Disclaimer</b><small>What the service does and does not do</small></span><span class="ms go" aria-hidden="true">arrow_forward</span></a>
+      <a class="lk" routerLink="/refund-policy"><span class="ic"><span class="ms" aria-hidden="true">receipt_long</span></span><span><b>Refund Policy</b><small>When and how refunds apply</small></span><span class="ms go" aria-hidden="true">arrow_forward</span></a>
+    </div>
+  </div></div></section>
+
+    <section style="padding-bottom:56px"><div class="wrap"><div class="wrap-in rv">
+    <div class="emerg" role="note"><span class="ms" aria-hidden="true">emergency</span><div><b>This service is not for emergencies</b><p>If you need immediate medical attention, contact your local emergency services or visit the nearest hospital. Do not wait for a response to this contact form, email or phone enquiry.</p></div></div>
+  </div></div></section>
+</main>
