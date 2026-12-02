@@ -1728,6 +1728,16 @@
 <td><em>(none)</em></td>
 <td>Sender address used for all outgoing emails.</td>
 </tr>
+<tr>
+<td><code>MESSAGING_FROM_EMAIL</code></td>
+<td>value of <code>EMAIL_HOST_USER</code></td>
+<td>Sender address written to the <code>MessagingProvider</code> database row at bootstrap time (<code>bootstrap_tenant</code>). Must match the SMTP authenticated user so the <code>From</code> header is valid. Falls back to <code>EMAIL_HOST_USER</code> when unset.</td>
+</tr>
+<tr>
+<td><code>EMAIL_RECIPIENT_OVERRIDE</code></td>
+<td><em>(none)</em></td>
+<td>When set, every outgoing email is delivered to this mailbox instead of the message's real recipient. Leave empty for normal behaviour (each recipient gets their own mail). Useful in test/sandbox environments where recipient addresses are not real inboxes.</td>
+</tr>
 </tbody>
 </table>
 <div class="admonition warning">
