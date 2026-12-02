@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Public pages that may appear in search. Not listed on purpose: individual doctor profiles, the booking
+     journey, and the legal pages (still working drafts). Domain: keep in step with src/app/shared/seo.ts. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.waruwenjo.com/</loc></url>
+  <url><loc>https://www.waruwenjo.com/doctors</loc></url>
+  <url><loc>https://www.waruwenjo.com/about</loc></url>
+  <url><loc>https://www.waruwenjo.com/resources</loc></url>
+  <url><loc>https://www.waruwenjo.com/resources/knee</loc></url>
+  <url><loc>https://www.waruwenjo.com/resources/robotic</loc></url>
+  <url><loc>https://www.waruwenjo.com/resources/cancer</loc></url>
+  <url><loc>https://www.waruwenjo.com/resources/cart</loc></url>
+  <url><loc>https://www.waruwenjo.com/faqs</loc></url>
+  <url><loc>https://www.waruwenjo.com/contact</loc></url>
+</urlset>

@@ -1,0 +1,182 @@
+<main id="main">
+  <section class="r-hero" id="overview" data-nav="overview" aria-labelledby="h1">
+    <div class="wrap">
+      <nav class="crumb" aria-label="Breadcrumb" style="margin-top: .5rem; margin-bottom: 1.5rem"><a routerLink="/">Home</a><span class="ms" aria-hidden="true">chevron_right</span><span>Resources</span></nav>
+      <div class="r-grid">
+        <div>
+          <p class="eyebrow">Resources</p>
+          <h1 id="h1">Understand your diagnosis <em>before</em> you decide.</h1>
+          <p class="lead">Plain-language articles and practical tools to help you read your reports, weigh treatment options and prepare for a specialist consultation.</p>
+          <div class="r-cta">
+            <a class="btn btn-navy" href="#latest" (click)="goTo('latest', $event)"><span>Browse articles</span><span class="ms" aria-hidden="true">arrow_downward</span></a>
+            <a class="link" href="#guides" (click)="goTo('guides', $event)">Try the question builder<span class="ms" aria-hidden="true" style="font-size: 18px">arrow_forward</span></a>
+          </div>
+          <div class="ov" style="grid-template-columns: 1fr; border-top: 1px solid var(--border)">
+            <div style="padding: 1.25rem 0 0"><p class="k"><span class="ms" aria-hidden="true">article</span>What is here</p><p style="max-width: none"><b>{{ articles.length }} articles</b> from the WaruWenJo blog ({{ readable }} readable here, the rest open on waruwenjo.com) and <b>3 interactive guides</b>.</p></div>
+          </div>
+        </div>
+        <figure class="r-fig">
+          <span class="r-ring" aria-hidden="true"></span>
+          <div class="r-arch"><picture><source type="image/avif" srcset="images/resources/hero.avif"><img src="images/resources/hero.webp" width="1100" height="1650" fetchpriority="high" alt="A doctor in a white coat going through a colour-coded medical report with a patient at a desk"></picture></div>
+          <div class="r-chip"><b>Education, not advice</b>Written to help you ask better questions of your own doctor.</div>
+          <figcaption class="cap" style="position: absolute; right: 0; bottom: -1.6rem">Illustrative stock photograph.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <app-section-pill [sections]="pillSections" [offset]="130" />
+
+  <section class="story" id="featured" data-nav="featured" aria-labelledby="feat-h">
+    <figure class="story-photo" data-rv>
+      <div class="frame"><picture><source type="image/avif" srcset="images/resources/knee.avif"><img loading="lazy" src="images/resources/knee.webp" width="1500" height="1000" alt="A doctor holding a knee x-ray up to the light to study it"></picture></div>
+      <figcaption class="cap">Illustrative stock photograph.</figcaption>
+    </figure>
+    <div class="wrap">
+      <div class="story-body" data-rv>
+        <p class="eyebrow">Featured insight · Second opinions</p>
+        <h2 id="feat-h">Five questions before knee surgery.</h2>
+        <p class="src"><span class="ms" aria-hidden="true">menu_book</span>From the WaruWenJo blog · Sep 02, 2026 · 8 min read</p>
+        <div class="story-lines">
+          <p>Robotic does not mean a machine operates alone. <mark>The surgeon stays at the centre</mark> of the procedure.</p>
+          <p>Before you agree, ask why surgery is recommended, what the alternatives are, which type suits you and what recovery looks like.</p>
+        </div>
+        <div class="story-statement"><p>A second opinion is not about changing the decision. It is about <em>making it with confidence.</em></p></div>
+        <div class="story-btns">
+          <a class="btn btn-light" [routerLink]="['/resources', 'knee']"><span>Read the guide</span><span class="ms" aria-hidden="true" style="font-size: 18px">arrow_forward</span></a>
+          <a class="olink" [href]="blogBase + 'Knee-Replacement-surgery-guide'" target="_blank" rel="noopener noreferrer">Original on waruwenjo.com<span class="ms" aria-hidden="true" style="font-size: 16px">open_in_new</span></a>
+        </div>
+        <p class="story-by"><b>As published:</b> the original names Dr. Akash C. Gundalli, orthopaedic and robotic joint replacement surgeon, as author. Medical review is not recorded.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="topics" data-nav="topics" aria-labelledby="t-h">
+    <div class="wrap">
+      <div class="t-head" data-rv>
+        <div><p class="eyebrow">Explore topics</p><h2 class="h2" id="t-h" style="margin-top: .7rem">Start from the question on your mind.</h2></div>
+        <p class="lead">Choose a topic and the article list below filters to match.</p>
+      </div>
+      <div class="rt-grid">
+        @for (t of tiles; track t.k) {
+          <button [class]="'rt ph ' + t.cls" type="button" (click)="chooseTopic(t.k)"><picture><source type="image/avif" [attr.srcset]="t.img | avif"><img loading="lazy" [src]="t.img" [alt]="t.alt"></picture><span class="go" aria-hidden="true"><span class="ms">{{ t.k === 'guides' ? 'arrow_downward' : 'arrow_forward' }}</span></span><span class="n">{{ t.k === 'guides' ? '3 tools' : countIn(t.k) + ' articles' }}</span><span class="t">{{ t.t }}</span><span class="d">{{ t.d }}</span></button>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="sec lat" id="latest" data-nav="latest" aria-labelledby="l-h">
+    <div class="wrap">
+      <div class="t-head" data-rv>
+        <div><p class="eyebrow">Latest articles</p><h2 class="h2" id="l-h" style="margin-top: .7rem">Medical insights.</h2></div>
+        <p class="lead">Articles from the WaruWenJo blog, chosen for patients weighing a diagnosis or a treatment. Some open here, others open on waruwenjo.com.</p>
+      </div>
+      <div class="l-tools" data-rv>
+        <div class="l-status" aria-live="polite"><span>
+          @if (filtered()) { Showing <b>{{ list().length }}</b> {{ list().length === 1 ? 'article' : 'articles' }}@if (cat() !== 'all') { in <b>{{ catLabel() }}</b>}
+          } @else { <b>{{ listed.length }} articles</b>, newest topics first. }
+        </span><button type="button" [hidden]="!filtered()" (click)="reset()">Show all</button></div>
+        <button class="sv" type="button" [attr.aria-pressed]="savedOnly()" (click)="savedOnly.set(!savedOnly())"><span class="ms" aria-hidden="true">bookmark</span><span>Saved ({{ savedCount() }})</span></button>
+        <label class="search"><span class="ms" aria-hidden="true">search</span><input type="search" placeholder="Search articles" aria-label="Search articles" [value]="query()" (input)="onSearch($event)"></label>
+      </div>
+      @if (!list().length) {
+        <div class="l-empty">{{ savedOnly() ? 'Nothing saved yet. Tap the bookmark on any article to keep it here. Saved items stay on this device only.' : 'No articles match. Try another topic or a shorter search.' }}</div>
+      } @else {
+        <div [class]="'l-top' + (top().length === 1 ? ' one' : top().length === 2 ? ' two' : '')">
+          @for (a of top(); track a.k; let i = $index) {
+            <article [class]="'c ' + (top().length < 3 ? '' : i === 0 ? 'lead-c' : 'side-c')">
+              <div class="c-img"><picture><source type="image/avif" [attr.srcset]="a.img | avif"><img loading="lazy" [src]="a.img" alt="" aria-hidden="true"></picture></div>
+              <button class="bm" type="button" [attr.aria-pressed]="isSaved(a.k)" [attr.aria-label]="(isSaved(a.k) ? 'Remove from saved: ' : 'Save for later: ') + a.t" (click)="toggleSave(a.k)"><span class="ms" aria-hidden="true">{{ isSaved(a.k) ? 'bookmark' : 'bookmark_border' }}</span></button>
+              <div class="c-b"><span class="cat">{{ cats[a.c] }}</span>
+                <h3>@if (a.read) { <a class="stretch" [routerLink]="['/resources', a.k]">{{ a.t }}</a> } @else { <a class="stretch" [href]="blogBase + a.s" target="_blank" rel="noopener noreferrer">{{ a.t }}<span style="position: absolute; left: -9999px"> (opens waruwenjo.com in a new tab)</span></a> }</h3>
+                <p class="d">{{ a.d }}</p>
+                <div class="c-meta"><span class="dt">{{ a.dt }} · {{ a.m }} min read</span>@if (a.read) { <span class="how here"><span class="ms" aria-hidden="true">auto_stories</span>Read here</span> } @else { <span class="how"><span class="ms" aria-hidden="true">open_in_new</span>On waruwenjo.com</span> }</div>
+              </div>
+            </article>
+          }
+        </div>
+        @if (rest().length) {
+          <div class="l-rows">
+            @for (a of rest(); track a.k) {
+              <article class="row">
+                <div class="th"><picture><source type="image/avif" [attr.srcset]="a.img | avif"><img loading="lazy" [src]="a.img" alt="" aria-hidden="true"></picture></div>
+                <div><span class="cat">{{ cats[a.c] }}</span>
+                  <h3>@if (a.read) { <a class="stretch" [routerLink]="['/resources', a.k]">{{ a.t }}</a> } @else { <a class="stretch" [href]="blogBase + a.s" target="_blank" rel="noopener noreferrer">{{ a.t }}<span style="position: absolute; left: -9999px"> (opens waruwenjo.com in a new tab)</span></a> }</h3></div>
+                <span class="tail"><button class="bm" type="button" [attr.aria-pressed]="isSaved(a.k)" [attr.aria-label]="(isSaved(a.k) ? 'Remove from saved: ' : 'Save for later: ') + a.t" (click)="toggleSave(a.k)"><span class="ms" aria-hidden="true">{{ isSaved(a.k) ? 'bookmark' : 'bookmark_border' }}</span></button></span>
+                <div class="c-meta"><span class="dt">{{ a.dt }} · {{ a.m }} min read</span>@if (a.read) { <span class="how here"><span class="ms" aria-hidden="true">auto_stories</span>Read here</span> } @else { <span class="how"><span class="ms" aria-hidden="true">open_in_new</span>On waruwenjo.com</span> }</div>
+              </article>
+            }
+          </div>
+        }
+      }
+      <div class="l-more"><a class="btn btn-line" href="https://www.waruwenjo.com/blogs" target="_blank" rel="noopener noreferrer"><span>See every article on waruwenjo.com</span><span class="ms" aria-hidden="true" style="font-size: 18px">open_in_new</span></a></div>
+    </div>
+  </section>
+
+  <section class="sec g-sec" id="guides" data-nav="guides" aria-labelledby="g-h">
+    <div class="wrap">
+      <div class="t-head" data-rv>
+        <div><p class="eyebrow">Patient guides</p><h2 class="h2" id="g-h" style="margin-top: .7rem">Practical tools, not just reading.</h2></div>
+        <p class="lead">Three tools you can use today. Tick, add your own, then copy the result to take to your appointment. Nothing is saved or sent.</p>
+      </div>
+      <div class="g-grid">
+        <aside class="g-side" data-rv>
+          <figure class="g-pic"><picture><source type="image/avif" srcset="images/resources/guide.avif"><img loading="lazy" src="images/resources/guide.webp" width="900" height="1350" alt="A doctor's hands holding a pen over a colour-coded medical chart on a clipboard"></picture></figure>
+          <ul class="g-points">
+            <li><span class="ms" aria-hidden="true">folder_open</span><span><b>Gather</b> the documents a specialist will want to see.</span></li>
+            <li><span class="ms" aria-hidden="true">quiz</span><span><b>Ask</b> the questions that matter, in your own words.</span></li>
+            <li><span class="ms" aria-hidden="true">videocam</span><span><b>Prepare</b> your set-up for a video consultation.</span></li>
+          </ul>
+          <p class="cap">Illustrative stock photograph.</p>
+        </aside>
+        <div data-rv>
+          <div class="tl-tabs" role="tablist" aria-label="Guides" (keydown)="onTabKey($event)">
+            @for (t of tools; track t.id; let i = $index) {
+              <button type="button" role="tab" [id]="'tab-' + t.id" [attr.aria-selected]="toolIdx() === i" aria-controls="tool" [attr.tabindex]="toolIdx() === i ? 0 : -1" (click)="toolIdx.set(i)">{{ t.tab }}</button>
+            }
+          </div>
+          <div class="tool" id="tool" role="tabpanel" aria-live="polite" [attr.aria-labelledby]="'tab-' + tool().id">
+            <h3>{{ tool().title }}</h3><p class="sub">{{ tool().sub }}</p>
+            <ul>
+              @for (x of toolItems(); track $index; let i = $index) {
+                <li><label [for]="'g' + i"><input type="checkbox" [id]="'g' + i" [checked]="!!toolState()[tool().id].on[i]" (change)="toggleItem(i, $event)"><span>{{ x }}</span></label></li>
+              }
+            </ul>
+            <form class="add" (submit)="addMine($event, gin)"><label for="gin" style="position: absolute; left: -9999px">Add your own</label><input #gin id="gin" type="text" maxlength="140" placeholder="Add your own"><button type="submit">Add</button></form>
+            @if (tool().mode === 'check') {
+              <div class="bar" aria-hidden="true"><i [style.width.%]="toolItems().length ? toolDone() / toolItems().length * 100 : 0"></i></div>
+              <p class="note" role="status">{{ toolDone() }} of {{ toolItems().length }} ready{{ toolDone() === toolItems().length ? '. Keep copies together in one folder.' : '' }}</p>
+            } @else {
+              <p class="note" role="status" style="margin-top: 1rem">{{ toolDone() }} selected</p>
+            }
+            <pre id="gout" tabindex="0" aria-label="Your list">{{ toolText() }}</pre>
+            <div class="acts"><button class="btn btn-light" type="button" (click)="copyList()"><span class="ms" aria-hidden="true" style="font-size: 18px">content_copy</span>Copy my list</button><span id="gmsg" role="status">{{ copyMsg() }}</span></div>
+          </div>
+          <p class="g-link"><a class="link ext" routerLink="/doctors">How a WaruWenJo second opinion works<span class="ms" aria-hidden="true">arrow_forward</span></a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-photo" id="start" aria-labelledby="cta-h">
+    <picture><source type="image/avif" srcset="images/resources/cta.avif"><img class="bg" loading="lazy" src="images/resources/cta.webp" width="2000" height="1333" alt="A brain MRI scan displayed on a medical monitor"></picture>
+    <div class="wrap">
+      <div class="cta-in" data-rv>
+        <p class="eyebrow">When reading is not enough</p>
+        <h2 id="cta-h">Want a specialist to look at <em>your own case?</em></h2>
+        <p class="sub">Send your records, see who you would consult and request a time that suits you. A second opinion may confirm, refine or raise questions about a first one.</p>
+        <div class="crow">
+          <a class="btn btn-light" routerLink="/doctors"><span>Request a Second Opinion</span><span class="ms" aria-hidden="true" style="font-size: 18px">arrow_forward</span></a>
+          <a class="btn btn-outline" routerLink="/doctors">Find a specialist</a>
+        </div>
+        <ul class="assure" aria-label="What to expect">
+          <li><span class="ms" aria-hidden="true">check_circle</span>No payment is taken when you send a request</li>
+          <li><span class="ms" aria-hidden="true">check_circle</span>Your specialist confirms the time</li>
+          <li><span class="ms" aria-hidden="true">check_circle</span>Meet by video, from wherever you are</li>
+        </ul>
+      </div>
+    </div>
+    <p class="cta-cap">Illustrative stock photograph.</p>
+  </section>
+</main>
+<div class="toast" role="status" aria-live="polite" [class.show]="toastText() !== ''">{{ toastText() }}</div>

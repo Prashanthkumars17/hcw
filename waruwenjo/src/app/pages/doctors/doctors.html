@@ -1,0 +1,242 @@
+<div class="dd">
+<main id="top">
+<section class="intro" aria-labelledby="h1">
+  <svg class="intro-rings" viewBox="0 0 420 420" aria-hidden="true" focusable="false"><g fill="none" stroke="#7FD8D1" stroke-width="1"><circle cx="210" cy="210" r="60"/><circle cx="210" cy="210" r="110"/><circle cx="210" cy="210" r="160"/><circle cx="210" cy="210" r="205"/></g><circle cx="210" cy="50" r="5" fill="#7FD8D1"/><circle cx="352" cy="262" r="5" fill="#7FD8D1"/><circle cx="108" cy="338" r="5" fill="#7FD8D1"/></svg>
+  <div class="wrap">
+    <div class="intro-top">
+      <p class="intro-eyebrow"><span class="ms" aria-hidden="true">public</span>WaruWenJo Specialist Directory</p>
+      <nav class="crumbs" aria-label="Breadcrumb"><a routerLink="/"><span class="ms" aria-hidden="true">arrow_back</span>Home</a><span aria-hidden="true">/</span><span aria-current="page">Doctors</span></nav>
+    </div>
+    <div class="intro-grid">
+      <div>
+        <h1 id="h1">Find the right specialist for a <em>second opinion</em></h1>
+        <p class="intro-sub">Explore independent specialists from around the world and request an online consultation.</p>
+      </div>
+      <dl class="intro-facts" aria-label="Directory size">
+        <div><dd>{{ docs().length }}</dd><dt>specialists</dt></div>
+        <div><dd>{{ specNames().length }}</dd><dt>specialities</dt></div>
+        <div><dd>{{ countryNames().length }}</dd><dt>countries</dt></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<div class="search-zone">
+  <div class="wrap">
+    <div class="search-panel">
+      <form class="searchbar" role="search" aria-label="Search specialists" autocomplete="off" (submit)="onSearch($event)">
+        @for (f of fields; track f.key) {
+          <div class="sf" [attr.data-field]="f.key">
+            <label [for]="'f-' + f.key">{{ f.label }}</label>
+            <div class="sf-in"><span class="ms" aria-hidden="true">{{ f.icon }}</span>
+              <input [id]="'f-' + f.key" type="text" role="combobox" [attr.aria-expanded]="openSg() === f.key" [attr.aria-controls]="'sg-' + f.key" aria-autocomplete="list" [placeholder]="f.ph" [disabled]="f.key === 'cond' && !hasExpertise()" [value]="q()[f.key]" (focus)="openField(f.key)" (input)="onInput(f.key, $event)" (keydown)="onKey(f.key, $event)" (blur)="closeLater(f.key)">
+            </div>
+            @if (openSg() === f.key) {
+              <ul class="sg" [id]="'sg-' + f.key" role="listbox" [attr.aria-label]="f.label + ' suggestions'">
+                @if (sg().head && sg().items.length) {<li class="sg-head" role="presentation">{{ sg().head }}</li>}
+                @for (it of sg().items; track it.v; let i = $index) {
+                  <li role="option" [attr.aria-selected]="i === activeIdx()" [class.on]="i === activeIdx()" (mousedown)="pick(f.key, it.raw, $event)"><span>{{ it.v }}</span><small>{{ it.meta }}</small></li>
+                } @empty {<li class="sg-empty" role="presentation">No matches</li>}
+              </ul>
+            }
+            @if (f.key === 'cond' && !hasExpertise()) {<small class="np-note">Not provided in doctor profiles yet</small>}
+          </div>
+        }
+        <button class="btn btn-primary btn-lg search-go" type="submit"><span>Search specialists</span><span class="ms" aria-hidden="true">arrow_forward</span></button>
+      </form>
+      @if (popular().length) {
+      <div class="popular"><span class="lbl">Popular specialities</span>
+        @for (p of popular(); track p) {<button type="button" (click)="pickPopular(p)">{{ p }}</button>}
+      </div>
+      }
+    </div>
+  </div>
+</div>
+
+@if (state() === 'ready' && topDocs().length) {
+<section class="tp" aria-labelledby="tpH">
+  <div class="wrap">
+    <div class="tp-head">
+      <div>
+        <p class="tp-eyebrow"><span class="ms" aria-hidden="true">workspace_premium</span>Top doctors</p>
+        <h2 id="tpH">Top doctors preferred by patients in {{ topCountry }}</h2>
+        <p class="tp-sub"><span class="tp-pill">Sample selection</span>Featured specialists from the directory. The ranking will be set by the WaruWenJo team.</p>
+      </div>
+      <div class="tp-arrows">
+        <button class="tp-arrow" type="button" aria-label="Show previous top doctors" [disabled]="!tpPrev()" (click)="slideTop(-1)"><span class="ms" aria-hidden="true">arrow_back</span></button>
+        <button class="tp-arrow" type="button" aria-label="Show more top doctors" [disabled]="!tpNext()" (click)="slideTop(1)"><span class="ms" aria-hidden="true">arrow_forward</span></button>
+      </div>
+    </div>
+    <ul class="tp-track" #tpTrack role="list" aria-label="Top doctors" tabindex="0" (scroll)="updateTop()">
+      @for (d of topDocs(); track d.pk) {
+        <li class="tp-card">
+          <article>
+            <a class="tp-ph" [routerLink]="['/doctors', d.pk]" [attr.aria-label]="'View profile of Dr. ' + d.name">
+              @if (d.picture || d.stock) {<picture><source type="image/avif" [attr.srcset]="(d.picture ? null : d.stock) | avif"><img [src]="d.picture || d.stock" width="640" height="640" loading="lazy" [alt]="d.picture ? 'Portrait of Dr. ' + d.name : 'Illustrative stock portrait, not Dr. ' + d.name"></picture>@if (!d.picture) {<span class="tp-ill">Illustrative photo</span>}} @else {<span class="tp-mono" role="img" [attr.aria-label]="'Initials of Dr. ' + d.name">{{ d.ini }}</span>}
+            </a>
+            <div class="tp-b">
+              <span class="tp-spec"><span class="ms" aria-hidden="true">stethoscope</span>{{ d.spec || 'Speciality not provided' }}</span>
+              <h3 class="tp-name"><a [routerLink]="['/doctors', d.pk]">Dr. {{ d.name }}</a></h3>
+              <p class="tp-q" [class.np]="!d.quals && !d.job">{{ d.quals || d.job || 'Qualifications not provided in profile' }}</p>
+              <ul class="tp-facts">
+                <li><span class="ms" aria-hidden="true">workspace_premium</span><span [class.np]="d.years === null">{{ d.years !== null ? d.years + ' years of experience' : 'Experience not provided in profile' }}</span></li>
+                <li><span class="ms" aria-hidden="true">translate</span><span [class.np]="!d.langs.length">{{ d.langs.length ? d.langs.join(', ') : 'Languages not provided in profile' }}</span></li>
+                @if (d.place) {<li><span class="ms" aria-hidden="true">location_on</span><span>{{ d.place }}@if (d.org) {<small>{{ d.org }}</small>}</span></li>}
+                @if (d.gender) {<li><span class="ms" aria-hidden="true">person</span><span>{{ d.gender }}</span></li>}
+              </ul>
+              <div class="tp-act">
+                <button class="btn btn-primary" type="button" (click)="request(d)"><span>Request Second Opinion</span><span class="ms" aria-hidden="true">arrow_forward</span></button>
+                <a class="tp-view" [routerLink]="['/doctors', d.pk]">View Profile<span class="ms" aria-hidden="true">chevron_right</span></a>
+              </div>
+            </div>
+          </article>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+}
+
+<section class="dir" id="directory" aria-labelledby="resHead">
+  <div class="wrap dir-grid">
+    <aside class="rail" aria-label="Specialist filters">
+      <div class="rail-head"><h2><span class="ms" aria-hidden="true">tune</span>Filters</h2><button class="link" type="button" [disabled]="!chips().length && !onlyShort()" (click)="clearAll()">Clear all</button></div>
+      <div>
+        <details class="fset" open><summary><span>Medical speciality</span><span class="badge" [class.on]="fSpec().length">{{ fSpec().length }}</span><span class="ms chev" aria-hidden="true">expand_more</span></summary>
+          <div class="fbody">
+            @for (v of specNames(); track v; let i = $index) {
+              <label class="opt" [class.zero]="facetCount('spec', v) === 0 && !fSpec().includes(v)" [hidden]="i >= 6 && !showAll()['spec'] && !fSpec().includes(v)"><input type="checkbox" [checked]="fSpec().includes(v)" (change)="toggleFacet('spec', v)"><span>{{ v }}</span><span class="n">{{ facetCount('spec', v) }}</span></label>
+            }
+            @if (specNames().length > 6) {<button class="more" type="button" (click)="toggleAll('spec')"><span>{{ showAll()['spec'] ? 'Show fewer' : 'Show all ' + specNames().length }}</span><span class="ms" aria-hidden="true" style="font-size:16px">expand_more</span></button>}
+          </div>
+        </details>
+        <details class="fset" open><summary><span>Country</span><span class="badge" [class.on]="fCountry().length">{{ fCountry().length }}</span><span class="ms chev" aria-hidden="true">expand_more</span></summary>
+          <div class="fbody">
+            @for (v of countryNames(); track v; let i = $index) {
+              <label class="opt" [class.zero]="facetCount('country', v) === 0 && !fCountry().includes(v)" [hidden]="i >= 5 && !showAll()['country'] && !fCountry().includes(v)"><input type="checkbox" [checked]="fCountry().includes(v)" (change)="toggleFacet('country', v)"><span>{{ v }}</span><span class="n">{{ facetCount('country', v) }}</span></label>
+            } @empty {<p class="np-note">Country is not provided in doctor profiles yet.</p>}
+            @if (countryNames().length > 5) {<button class="more" type="button" (click)="toggleAll('country')"><span>{{ showAll()['country'] ? 'Show fewer' : 'Show all ' + countryNames().length }}</span><span class="ms" aria-hidden="true" style="font-size:16px">expand_more</span></button>}
+          </div>
+        </details>
+        <details class="fset" open><summary><span>Gender</span><span class="badge" [class.on]="fGender().length">{{ fGender().length }}</span><span class="ms chev" aria-hidden="true">expand_more</span></summary>
+          <div class="fbody">
+            @for (v of genderNames(); track v) {
+              <label class="opt" [class.zero]="facetCount('gender', v) === 0 && !fGender().includes(v)"><input type="checkbox" [checked]="fGender().includes(v)" (change)="toggleFacet('gender', v)"><span>{{ v }}</span><span class="n">{{ facetCount('gender', v) }}</span></label>
+            } @empty {<p class="np-note">Gender is not provided in doctor profiles yet.</p>}
+          </div>
+        </details>
+        <details class="fset" open><summary><span>Years of experience</span><span class="badge" [class.on]="exp() > 0">{{ exp() > 0 ? 1 : 0 }}</span><span class="ms chev" aria-hidden="true">expand_more</span></summary>
+          <div class="fbody">
+            @if (hasExperience()) {
+              <div class="seg" role="radiogroup" aria-label="Years of experience">
+                @for (v of expOptions; track v) {<label><input type="radio" name="exp" [checked]="exp() === v" (change)="setExp(v)"><span>{{ v === 0 ? 'Any' : v + '+ years' }}</span></label>}
+              </div>
+            } @else {<p class="np-note">Experience is not provided in doctor profiles yet.</p>}
+          </div>
+        </details>
+        <details class="fset"><summary><span>Consultation availability</span><span class="ms chev" aria-hidden="true">expand_more</span></summary>
+          <div class="fbody"><p class="np-note">Availability is not provided in the directory. Open a doctor to see times when you book.</p></div>
+        </details>
+        <details class="fset"><summary><span>Languages spoken</span><span class="badge" [class.on]="fLang().length">{{ fLang().length }}</span><span class="ms chev" aria-hidden="true">expand_more</span></summary>
+          <div class="fbody">
+            @for (v of langNames(); track v) {
+              <label class="opt"><input type="checkbox" [checked]="fLang().includes(v)" (change)="toggleFacet('lang', v)"><span>{{ v }}</span><span class="n">{{ facetCount('lang', v) }}</span></label>
+            } @empty {<p class="np-note">Languages are not provided in doctor profiles yet.</p>}
+          </div>
+        </details>
+      </div>
+    </aside>
+    <div>
+      <div class="res-head">
+        <div>
+          <h2 id="resHead" tabindex="-1"><span class="count">{{ filtered().length }}</span> <span>{{ filtered().length === 1 ? 'specialist' : 'specialists' }}</span></h2>
+          <p class="res-sub"><span>{{ rangeText() }}</span><span class="dot" aria-hidden="true">·</span><span>Live directory. Details marked “not provided” are not in the doctor’s profile yet.</span></p>
+        </div>
+        <div class="res-tools">
+          <button class="short-btn" type="button" [attr.aria-pressed]="onlyShort()" (click)="toggleOnlyShort()"><span class="ms" aria-hidden="true">bookmark</span><span>Shortlist <span>{{ short().length }}</span></span></button>
+          <label class="sort"><span>Sort by</span>
+            <select (change)="onSort($event)">
+              <option value="rec" [selected]="sort() === 'rec'">Recommended</option>
+              <option value="exp" [selected]="sort() === 'exp'" [disabled]="!hasExperience()">Most experienced{{ hasExperience() ? '' : ' (not provided)' }}</option>
+              <option value="soon" disabled>Soonest available (not provided)</option>
+              <option value="name" [selected]="sort() === 'name'">Name A to Z</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="applied" aria-label="Applied filters">
+        @for (c of chips(); track c.k + c.v) {<button class="achip" type="button" [attr.aria-label]="'Remove filter: ' + c.l + ' ' + c.v" (click)="removeChip(c)"><small>{{ c.l }}:</small> {{ c.v }}<span class="ms" aria-hidden="true">close</span></button>}
+      </div>
+      @if (notice(); as n) {<div class="notice"><span class="ms" aria-hidden="true">spellcheck</span><span>No exact match for <b>“{{ q().name }}”</b>. Showing close spellings: {{ n }}.</span></div>}
+      @if (ctxSpec(); as cs) {
+        <div class="ctx">
+          <div><p class="ctx-t"><span class="ms" aria-hidden="true">stethoscope</span>{{ cs }}</p><p class="ctx-b">{{ ctx()!.b }}</p></div>
+          <div class="ctx-qs"><p class="lbl">Common questions<span class="tagpill"><span class="ms" aria-hidden="true">sell</span>Doctor Directory</span></p>
+            <ul>@for (qa of ctx()!.q; track qa[0]; let i = $index) {<li><button class="cq" type="button" [attr.aria-expanded]="openQ() === i" [attr.aria-controls]="'cqa-' + i" (click)="openQ.set(openQ() === i ? -1 : i)"><span>{{ qa[0] }}</span><span class="ms" aria-hidden="true">{{ openQ() === i ? 'remove' : 'add' }}</span></button><div class="cq-ans" [id]="'cqa-' + i" [hidden]="openQ() !== i">{{ qa[1] }}</div></li>}</ul>
+          </div>
+          @if (related().length) {<div class="ctx-relrow"><span class="lbl">Related specialists</span>
+            @for (r of related(); track r.d.pk) {<a class="mini" [routerLink]="['/doctors', r.d.pk]"><span class="mini-av">@if (r.d.picture) {<img [src]="r.d.picture" alt="">} @else {<span class="mono">{{ r.d.ini }}</span>}</span><span><b>Dr. {{ r.d.name }}</b><small>{{ r.d.spec }} · {{ r.why }}</small></span><span class="ms" aria-hidden="true">arrow_forward</span></a>}
+          </div>}
+        </div>
+      }
+      <p class="sr" role="status" aria-live="polite">{{ filtered().length }} {{ filtered().length === 1 ? 'specialist found' : 'specialists found' }}</p>
+      <div class="docs">
+        @if (state() === 'loading') {
+          <div class="empty" role="status"><span class="ms" aria-hidden="true">hourglass_top</span><h3>Loading specialists…</h3></div>
+        } @else if (state() === 'error') {
+          <div class="empty" role="alert"><span class="ms" aria-hidden="true">cloud_off</span><h3>We could not load the specialists</h3><p>Please check your connection and try again.</p><button class="btn btn-primary" type="button" (click)="load()">Try again</button></div>
+        } @else if (!filtered().length) {
+          <div class="empty"><span class="ms" aria-hidden="true">search_off</span><h3>{{ docs().length ? 'No specialists match every filter' : 'No specialists are listed yet' }}</h3><p>{{ q().name ? 'Check the spelling of the name, or try searching by speciality.' : 'Try removing a filter or searching more broadly.' }}</p>@if (docs().length) {<button class="btn btn-primary" type="button" (click)="clearAll()">Clear all filters</button>}</div>
+        } @else {
+          @for (d of pageItems(); track d.pk; let i = $index) {
+            <article class="doc" [style.animation-delay.ms]="(i < 5 ? i : 5) * 35">
+              <a class="doc-photo" [routerLink]="['/doctors', d.pk]" [attr.aria-label]="'View profile of Dr. ' + d.name"><span class="pic">@if (d.picture || d.stock) {<picture><source type="image/avif" [attr.srcset]="(d.picture ? null : d.stock) | avif"><img [src]="d.picture || d.stock" width="640" height="640" [alt]="d.picture ? 'Portrait of Dr. ' + d.name : 'Illustrative stock portrait, not Dr. ' + d.name"></picture>@if (!d.picture) {<span class="ill">Illustrative photo</span>}} @else {<span class="mono" role="img" [attr.aria-label]="'Initials of Dr. ' + d.name">{{ d.ini }}</span>}</span></a>
+              <div class="doc-main">
+                <h3 class="doc-name"><a [routerLink]="['/doctors', d.pk]">Dr. {{ d.name }}</a>@if (q().name && nameScore(d) === 1) {<span class="fz"><span class="ms" aria-hidden="true" style="font-size:14px">spellcheck</span>Close match</span>}</h3>
+                <div class="spec-line"><span class="spec-pill"><span class="ms" aria-hidden="true">stethoscope</span>{{ d.spec || 'Speciality not provided' }}</span>
+                  @if (d.years !== null) {<span class="exp-badge"><b>{{ d.years }}</b><span>years of<br>experience</span></span>} @else {<span class="np-note">Experience not provided in profile</span>}
+                  @if (d.gender) {<span class="gen-tag"><span class="ms" aria-hidden="true">person</span>{{ d.gender }}</span>}
+                </div>
+                <dl class="facts">
+                  <div><dt><span class="ms" aria-hidden="true">medical_information</span>Area of focus</dt><dd [class.np]="!d.job">{{ d.job || 'Not provided in profile' }}</dd></div>
+                  <div><dt><span class="ms" aria-hidden="true">school</span>Qualifications</dt><dd [class.np]="!d.quals">{{ d.quals || 'Not provided in profile' }}</dd></div>
+                  <div><dt><span class="ms" aria-hidden="true">location_on</span>Practises in</dt><dd [class.np]="!d.place">{{ d.place || 'Not provided in profile' }}@if (d.org) {<small>{{ d.org }}</small>}</dd></div>
+                  <div><dt><span class="ms" aria-hidden="true">translate</span>Languages</dt><dd [class.np]="!d.langs.length">{{ d.langs.length ? d.langs.join(', ') : 'Not provided in profile' }}</dd></div>
+                </dl>
+                <p class="doc-focus"><span class="lbl">Expertise</span>
+                  @if (d.expertise.length) {
+                    @for (t of d.expertise.slice(0, 4); track t; let last = $last) {<button type="button" [attr.aria-label]="'Show specialists with expertise in ' + t" (click)="pickCond(t)">{{ t }}</button>@if (!last) {<i aria-hidden="true">·</i>}}
+                    @if (d.expertise.length > 4) {<span class="np" style="margin-left:8px">+{{ d.expertise.length - 4 }} more</span>}
+                  } @else {<span class="np">Not provided in profile</span>}
+                </p>
+              </div>
+              <div class="doc-act">
+                <p class="avail"><i aria-hidden="true"></i>Accepting requests</p>
+                <div class="slotbox"><span class="lbl">Next consultation slot</span><b class="slot-d"><span class="ms" aria-hidden="true">event_available</span>Shown when you book</b><small>Times appear in your time zone</small></div>
+                <button class="btn btn-primary" type="button" (click)="request(d)"><span>Request Second Opinion</span><span class="ms" aria-hidden="true">arrow_forward</span></button>
+                <a class="btn btn-ghost" [routerLink]="['/doctors', d.pk]">View Profile</a>
+                <button class="save" type="button" [attr.aria-pressed]="isSaved(d)" (click)="toggleSave(d)"><span class="ms" aria-hidden="true">bookmark</span><span>{{ isSaved(d) ? 'Shortlisted' : 'Add to shortlist' }}</span></button>
+              </div>
+            </article>
+          }
+        }
+      </div>
+      <div class="pager">
+        @if (filtered().length) {
+          @if (filtered().length <= per) {<span>Showing all {{ filtered().length }} {{ filtered().length === 1 ? 'specialist' : 'specialists' }}</span>}
+          @else {
+            <span>Showing {{ (page() - 1) * per + 1 }}–{{ Math.min(filtered().length, page() * per) }} of {{ filtered().length }}</span>
+            <nav aria-label="Pagination">
+              <button class="pg" type="button" [disabled]="page() === 1" aria-label="Previous page" (click)="goPage(page() - 1)"><span class="ms" aria-hidden="true">chevron_left</span></button>
+              @for (p of pageNumbers(); track p) {<button class="pg" type="button" [attr.aria-current]="p === page() ? 'page' : null" [attr.aria-label]="'Page ' + p" (click)="goPage(p)">{{ p }}</button>}
+              <button class="pg" type="button" [disabled]="page() === pages()" aria-label="Next page" (click)="goPage(page() + 1)"><span class="ms" aria-hidden="true">chevron_right</span></button>
+            </nav>
+          }
+        }
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<div class="toast" [class.on]="toastText() !== ''" role="status" aria-live="polite"><span class="ms" aria-hidden="true">info</span><span>{{ toastText() }}</span></div>
+</div>

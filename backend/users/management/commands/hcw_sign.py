@@ -22,7 +22,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--host",
             required=True,
-            help="FQDN to authorize, e.g. acme.consult.hcw-at-home.com",
+            help="FQDN to authorize, e.g. acme.consult.waruwenjo.com",
         )
         parser.add_argument(
             "--validity-days",

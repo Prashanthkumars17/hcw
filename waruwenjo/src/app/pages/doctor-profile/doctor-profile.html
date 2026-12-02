@@ -1,0 +1,176 @@
+<div class="min-h-screen bg-[#FAF9F6]">
+  <!-- Page Header -->
+  <header class="bg-[#FFFFFF] border-b border-[#E8EFF2]">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+      <p class="text-xs font-bold text-[#3978A8] tracking-widest uppercase mb-1">Specialist Profile</p>
+      <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#123B56] tracking-tight leading-[1.15]">
+        Specialist Details
+      </h1>
+    </div>
+  </header>
+
+  <main class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+    <!-- Loading State -->
+    @if (state === 'loading') {
+      <div class="bg-[#FFFFFF] rounded-2xl border border-[#E8EFF2] overflow-hidden">
+        <div class="w-full h-48 sm:h-56 bg-[#EAF4F9] animate-pulse"></div>
+        <div class="p-6 sm:p-8 space-y-4">
+          <div class="h-7 bg-[#E8EFF2] rounded w-1/2 animate-pulse"></div>
+          <div class="h-4 bg-[#E8EFF2] rounded w-2/3 animate-pulse"></div>
+          <div class="h-4 bg-[#E8EFF2] rounded w-1/3 animate-pulse"></div>
+          <div class="pt-6">
+            <div class="h-12 bg-[#E8EFF2] rounded-xl w-40 animate-pulse"></div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Error State -->
+    @if (state === 'error') {
+      <div class="bg-[#FFFFFF] rounded-2xl border border-[#E8EFF2] p-8 sm:p-12 text-center">
+        <span class="material-symbols-outlined text-[48px] text-[#C62828] block mb-3">error_outline</span>
+        <h2 class="font-display text-xl font-bold text-[#163A50] mb-2">Unable to load specialist</h2>
+        <p class="text-[#526675] mb-6">{{ errorMessage }}</p>
+        <a routerLink="/doctors" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#123B56] hover:bg-[#0B2D42] text-[#FFFFFF] text-sm font-bold transition-colors">
+          <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+          Back to Specialists
+        </a>
+      </div>
+    }
+
+    <!-- Profile Content -->
+    @if (state === 'success' && practitioner) {
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+        <!-- Left: Profile Card -->
+        <div class="lg:col-span-4">
+          <div class="bg-[#FFFFFF] rounded-2xl border border-[#D9E5EA] overflow-hidden">
+            <!-- Cover / Image Area -->
+            <div class="relative w-full h-48 sm:h-56 bg-[#EAF4F9]">
+              @if (practitioner.picture) {
+                <img
+                  [src]="practitioner.picture"
+                  [alt]="fullName"
+                  class="w-full h-full object-cover object-top"
+                />
+              } @else {
+                <div class="w-full h-full flex items-center justify-center">
+                  <div class="w-24 h-24 rounded-full bg-[#DFF3EF] flex items-center justify-center border-4 border-[#FFFFFF] shadow-sm">
+                    <span class="text-3xl font-extrabold text-[#246F68]">{{ initials }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-6 sm:p-7">
+              <h2 class="font-display text-xl font-extrabold text-[#163A50] mb-1">{{ fullName }}</h2>
+              @if (practitioner.job_title) {
+                <p class="text-sm font-medium text-[#3978A8] mb-4">{{ practitioner.job_title }}</p>
+              }
+
+              @if (specialitiesList.length > 0) {
+                <div class="flex flex-wrap gap-2 mb-5">
+                  @for (speciality of specialitiesList; track speciality.id) {
+                    <span class="inline-flex items-center gap-1.5 bg-[#EAF4F9] text-[#123B56] text-xs font-semibold px-3 py-1.5 rounded-full border border-[#D9E5EA]">
+                      @if (speciality.icon) {
+                        <span class="material-symbols-outlined text-[14px] text-[#3978A8]">{{ speciality.icon }}</span>
+                      } @else {
+                        <span class="material-symbols-outlined text-[14px] text-[#3978A8]">medical_services</span>
+                      }
+                      {{ speciality.name }}
+                    </span>
+                  }
+                </div>
+              }
+
+              <div class="pt-5 border-t border-[#E8EFF2]">
+                <a
+                  [routerLink]="['/booking']"
+                  [queryParams]="bookingQueryParams"
+                  class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#123B56] hover:bg-[#0B2D42] text-[#FFFFFF] text-sm font-bold transition-colors shadow-sm"
+                >
+                  {{ primaryActionLabel }}
+                  <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </a>
+                <p class="text-[11px] text-[#718391] text-center mt-3">
+                  Select a convenient time to continue
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Details -->
+        <div class="lg:col-span-8 space-y-6">
+          <!-- Organisation -->
+          @if (organisationName || addressLines.length > 0) {
+            <div class="bg-[#FFFFFF] rounded-2xl border border-[#D9E5EA] p-6 sm:p-7">
+              <h3 class="font-display text-base font-bold text-[#163A50] mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-[20px] text-[#3978A8]">local_hospital</span>
+                Organisation
+              </h3>
+              @if (organisationName) {
+                <p class="text-sm font-semibold text-[#123B56] mb-2">{{ organisationName }}</p>
+              }
+              @if (addressLines.length > 0) {
+                <div class="space-y-1">
+                  @for (line of addressLines; track $index) {
+                    <p class="text-sm text-[#526675]">{{ line }}</p>
+                  }
+                </div>
+              }
+              @if (organisationPhone) {
+                <p class="text-sm text-[#526675] mt-3 flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[16px] text-[#718391]">phone</span>
+                  {{ organisationPhone }}
+                </p>
+              }
+            </div>
+          }
+
+          <!-- Contact -->
+          @if (practitioner.mobile_phone_number) {
+            <div class="bg-[#FFFFFF] rounded-2xl border border-[#D9E5EA] p-6 sm:p-7">
+              <h3 class="font-display text-base font-bold text-[#163A50] mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-[20px] text-[#3978A8]">contact_phone</span>
+                Contact
+              </h3>
+              <p class="text-sm text-[#526675] flex items-center gap-2">
+                <span class="material-symbols-outlined text-[16px] text-[#718391]">smartphone</span>
+                {{ practitioner.mobile_phone_number }}
+              </p>
+            </div>
+          }
+
+          <!-- Public Custom Fields -->
+          @if (publicCustomFieldEntries.length > 0) {
+            <div class="bg-[#FFFFFF] rounded-2xl border border-[#D9E5EA] p-6 sm:p-7">
+              <h3 class="font-display text-base font-bold text-[#163A50] mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-[20px] text-[#3978A8]">info</span>
+                Additional Information
+              </h3>
+              <div class="space-y-3">
+                @for (field of publicCustomFieldEntries; track field.field) {
+                  <div>
+                    <p class="text-xs font-semibold text-[#718391] uppercase tracking-wider mb-0.5">{{ field.field_name }}</p>
+                    <p class="text-sm text-[#163A50]">{{ field.value }}</p>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- No additional details fallback -->
+          @if (!organisationName && addressLines.length === 0 && !practitioner.mobile_phone_number && publicCustomFieldEntries.length === 0) {
+            <div class="bg-[#FFFFFF] rounded-2xl border border-[#D9E5EA] p-6 sm:p-7">
+              <h3 class="font-display text-base font-bold text-[#163A50] mb-2">About this Specialist</h3>
+              <p class="text-sm text-[#526675]">
+                This specialist profile is published by the healthcare provider. For additional details, please contact the clinic directly or proceed to book a consultation.
+              </p>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </main>
+</div>

@@ -231,7 +231,7 @@
     "knownSubtitle": "Zuletzt verwendete Instanzen",
     "emptyHint": "Keine Instanz konfiguriert. Fügen Sie unten eine hinzu.",
     "addTitle": "Instanz hinzufügen",
-    "hostPlaceholder": "beispiel.consult.hcw-at-home.com",
+    "hostPlaceholder": "beispiel.consult.waruwenjo.com",
     "addButton": "Hinzufügen und verbinden",
     "confirmRemoveTitle": "Instanz entfernen?",
     "confirmRemoveMessage": "{{host}} aus Ihren gespeicherten Instanzen entfernen?",
@@ -250,7 +250,7 @@
       "expired": "Die Signatur dieser Instanz ist abgelaufen.",
       "invalid-signature": "Die Signatur dieser Instanz ist ungültig.",
       "identity-probe-failed": "Diese Instanz konnte nicht erreicht werden, um ihre Identität zu prüfen.",
-      "not-hcw-backend": "Dieser Server scheint keine HCW-Instanz zu sein."
+      "not-hcw-backend": "Dieser Server scheint keine WaruWenJo-Instanz zu sein."
     }
   },
   "profile": {

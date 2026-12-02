@@ -1,0 +1,4 @@
+@import "tailwindcss";
+
+/* <picture> wraps images only to offer an AVIF copy; it must not change layout. */
+picture { display: contents; }

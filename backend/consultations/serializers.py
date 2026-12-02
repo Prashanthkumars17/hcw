@@ -983,6 +983,85 @@ class AppointmentAddParticipantsSerializer(serializers.Serializer):
         return added
 
 
+
+
+class GuestDetailsSerializer(serializers.Serializer):
+    """The personal details a guest supplies when completing a booking.
+
+    These are stored on a temporary HCW user at completion time only. Nothing is
+    guessed: every field the patient leaves blank simply stays empty.
+    """
+
+    first_name = serializers.CharField(max_length=150)
+    last_name = serializers.CharField(max_length=150)
+    email = serializers.EmailField()
+    # Phone number for guest contact (SMS/WhatsApp)
+    phone_number = serializers.CharField(
+        max_length=MAX_PHONE_LENGTH, validators=[validate_phone_number]
+    )
+    country = serializers.CharField(max_length=50)
+    city = serializers.CharField(max_length=50, required=False, allow_blank=True, default="")
+    communication_method = serializers.ChoiceField(
+        choices=[
+            CommunicationMethod.email,
+            CommunicationMethod.whatsapp,
+            CommunicationMethod.sms,
+        ],
+        default=CommunicationMethod.whatsapp,
+    )
+    comment = serializers.CharField(required=False, allow_blank=True, default="")
+
+    def validate(self, attrs):
+        attrs.setdefault("city", "")
+        return attrs
+
+
+class GuestBookingSerializer(serializers.Serializer):
+    """Books a slot for a patient without an account, anonymously.
+
+    The slot is named the way the availability API describes it — a date, a start
+    time, an end time, the practitioner, and the browser offset for that date — so
+    the instant booked is exactly the wall-clock time the patient saw. There is no
+    separate hold to complete first: the claim and the booking happen together.
+
+    `booking_token` makes the submission idempotent. Repeating the call with the
+    same token returns the request it already created instead of a second one,
+    which is what keeps an accidental double submission from becoming a double
+    booking.
+    """
+
+    booking_token = serializers.CharField()
+    doctor_id = serializers.IntegerField()
+    reason_id = serializers.IntegerField()
+    date = serializers.DateField()
+    start_time = serializers.TimeField()
+    end_time = serializers.TimeField()
+    # Offset in minutes, e.g. 120 for UTC+02:00, as `Date.getTimezoneOffset()`
+    # returns it negated. Bounded to a real UTC offset so a nonsense value cannot
+    # silently move the booking to another day.
+    timezone_offset = serializers.IntegerField(min_value=-1439, max_value=1439)
+    # IANA zone the guest browsed the slots in. Optional: it only sets the zone
+    # the temporary guest user's emails are rendered in, so a missing or unknown
+    # value is ignored (the user keeps the default) instead of refusing the booking.
+    timezone = serializers.CharField(required=False, allow_blank=True, default="")
+    guest = GuestDetailsSerializer()
+
+    def validate_timezone(self, value):
+        value = (value or "").strip()
+        return value if value in available_timezones() else ""
+
+    def validate_reason_id(self, value):
+        reason = Reason.objects.filter(id=value, is_active=True).first()
+        if reason is None:
+            raise serializers.ValidationError(_("This reason does not exist or is not active."))
+        return value
+
+    def validate_doctor_id(self, value):
+        if not User.objects.filter(id=value, is_practitioner=True).first():
+            raise serializers.ValidationError(_("This practitioner does not exist."))
+        return value
+
+
 class AppointmentCreateSerializer(AppointmentSerializer):
     dont_invite_beneficiary = serializers.BooleanField(required=False)
     dont_invite_practitioner = serializers.BooleanField(required=False)

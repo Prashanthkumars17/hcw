@@ -563,7 +563,7 @@
     "knownSubtitle": "Instances récemment utilisées",
     "emptyHint": "Aucune instance configurée. Ajoutez-en une ci-dessous.",
     "addTitle": "Ajouter une instance",
-    "hostPlaceholder": "exemple.consult.hcw-at-home.com",
+    "hostPlaceholder": "exemple.consult.waruwenjo.com",
     "addButton": "Ajouter et se connecter",
     "confirmRemoveTitle": "Retirer l’instance ?",
     "confirmRemoveMessage": "Retirer {{host}} de vos instances enregistrées ?"
@@ -584,7 +584,7 @@
       "expired": "La signature de cette instance a expiré.",
       "invalid-signature": "La signature de cette instance est invalide.",
       "identity-probe-failed": "Impossible de joindre cette instance pour vérifier son identité.",
-      "not-hcw-backend": "Ce serveur ne semble pas être une instance HCW."
+      "not-hcw-backend": "Ce serveur ne semble pas être une instance WaruWenJo."
     }
   },
   "practitioner": {

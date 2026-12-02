@@ -234,6 +234,35 @@ secrets, never committed:
 | `SSO_CLIENT_SECRET` | no | SSO client secret. |
 | `SSO_SERVER_URL` | no | SSO issuer URL. |
 | `SSO_DISABLE_PASSWORD_LOGIN` | no | Defaults to `false`. |
+| `S3_BUCKET_NAME` | no | File storage (S3). Set the four required values together, or none. Empty by default. |
+| `S3_ENDPOINT_URL` | no | File storage (S3). Set the four required values together, or none. Empty by default. |
+| `S3_ACCESS_KEY` | no | File storage (S3). Set the four required values together, or none. Empty by default. |
+| `S3_SECRET_KEY` | no | File storage (S3). Set the four required values together, or none. Empty by default. |
+| `S3_REGION` | no | File storage (S3). Set the four required values together, or none. Defaults to `us-east-1`. |
+| `S3_ADDRESSING_STYLE` | no | File storage (S3). Set the four required values together, or none. Defaults to `auto`. |
+| `LIVEKIT_URL_FRONTEND` | no | Browser-facing LiveKit address. Empty by default. |
+| `EMAIL_HOST` | no | Outgoing mail server. Empty by default. |
+| `EMAIL_PORT` | no | Outgoing mail server. Defaults to `25`. |
+| `EMAIL_USE_SSL` | no | Outgoing mail server. Empty by default. |
+| `EMAIL_USE_TLS` | no | Outgoing mail server. Empty by default. |
+| `EMAIL_HOST_USER` | no | Outgoing mail server. Empty by default. |
+| `EMAIL_HOST_PASSWORD` | no | Outgoing mail server. Empty by default. |
+| `DEFAULT_FROM_EMAIL` | no | Outgoing mail server. Empty by default. |
+| `EMAIL_RECIPIENT_OVERRIDE` | no | Testing only: when set, every outgoing e-mail goes to this one mailbox. Leave empty in real use. |
+| `EMAIL_WEBSITE_URL` | no | Text and links used in e-mails (defaults match backend/core/settings.py). Defaults to `https://www.waruwenjo.com/`. |
+| `EMAIL_TAGLINE` | no | Text and links used in e-mails (defaults match backend/core/settings.py). Defaults to `Your secure telemedicine platform`. |
+| `EMAIL_SUPPORT_EMAIL` | no | Text and links used in e-mails (defaults match backend/core/settings.py). Defaults to `contact@waruwenjo.com`. |
+| `EMAIL_SUPPORT_PHONE` | no | Text and links used in e-mails (defaults match backend/core/settings.py). Defaults to `+91 7349251395`. |
+| `EMAIL_SUPPORT_ADDRESS` | no | Text and links used in e-mails (defaults match backend/core/settings.py). Empty by default. |
+| `EMAIL_PRIVACY_POLICY_URL` | no | Text and links used in e-mails (defaults match backend/core/settings.py). Defaults to `https://www.waruwenjo.com/privacy-policy`. |
+| `EMAIL_TERMS_URL` | no | Text and links used in e-mails (defaults match backend/core/settings.py). Empty by default. |
+| `EMAIL_CANCELLATION_POLICY_URL` | no | Text and links used in e-mails (defaults match backend/core/settings.py). Empty by default. |
+| `EMAIL_REFUND_POLICY_URL` | no | Text and links used in e-mails (defaults match backend/core/settings.py). Empty by default. |
+| `EMAIL_UNSUBSCRIBE_URL` | no | Text and links used in e-mails (defaults match backend/core/settings.py). Defaults to `https://www.waruwenjo.com/unsubscribe`. |
+| `EMAIL_FACEBOOK_URL` | no | Text and links used in e-mails (defaults match backend/core/settings.py). Defaults to `https://www.facebook.com/waruwenjo`. |
+| `EMAIL_X_URL` | no | Text and links used in e-mails (defaults match backend/core/settings.py). Defaults to `https://x.com/waruwenjo`. |
+| `EMAIL_INSTAGRAM_URL` | no | Text and links used in e-mails (defaults match backend/core/settings.py). Defaults to `https://www.instagram.com/waruwenjo`. |
+| `EMAIL_LINKEDIN_URL` | no | Text and links used in e-mails (defaults match backend/core/settings.py). Defaults to `https://www.linkedin.com/company/waruwenjo`. |
 
 The `migrate` and `provision` services run on every deployment. `migrate` is
 the existing deployment-time migration mechanism; `bootstrap_tenant` is

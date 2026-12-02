@@ -31,7 +31,7 @@ export class EncryptionStorageService {
       request.onsuccess = (): void => resolve(request.result);
       request.onerror = (): void => reject(request.error);
       request.onblocked = (): void =>
-        reject(new Error('IndexedDB upgrade blocked — close other HCW tabs and retry'));
+        reject(new Error('IndexedDB upgrade blocked — close other WaruWenJo tabs and retry'));
     });
     return this.dbPromise;
   }
@@ -51,7 +51,7 @@ export class EncryptionStorageService {
       req.onsuccess = (): void => resolve();
       req.onerror = (): void => reject(req.error);
       req.onblocked = (): void =>
-        reject(new Error('IndexedDB delete blocked — close other HCW tabs and retry'));
+        reject(new Error('IndexedDB delete blocked — close other WaruWenJo tabs and retry'));
     });
   }
 

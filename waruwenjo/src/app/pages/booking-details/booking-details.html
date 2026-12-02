@@ -1,0 +1,421 @@
+<div class="min-h-screen bg-[#FAF9F6]">
+  <header class="bg-[#FFFFFF] border-b border-[#E8EFF2]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center gap-3">
+      <button
+        type="button"
+        (click)="goBack()"
+        aria-label="Back to booking"
+        class="w-10 h-10 rounded-xl bg-[#F3F8FB] text-[#526675] hover:bg-[#E8EFF2] flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+      >
+        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+      </button>
+      <div>
+        <h1 class="font-display text-xl font-bold text-[#163A50]">Booking Details</h1>
+        <p class="text-sm text-[#718391]">Review your consultation, then sign in to continue</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    @if (errorMessage) {
+      <div class="mb-6 flex items-start gap-3 rounded-xl border border-[#F0C9C9] bg-[#FDF3F3] p-4" role="alert">
+        <span class="material-symbols-outlined text-[20px] text-[#C62828] flex-shrink-0 mt-0.5">error_outline</span>
+        <p class="text-sm text-[#C62828]">{{ errorMessage }}</p>
+      </div>
+    }
+
+    @if (hasBookingInfo) {
+      <div class="grid gap-8 lg:grid-cols-5">
+        <!-- Consultation Summary -->
+        <section class="lg:col-span-2 bg-[#FFFFFF] rounded-2xl border border-[#E8EFF2] p-6 h-fit">
+          <h2 class="font-display text-lg font-bold text-[#163A50] mb-4 pb-3 border-b border-[#E8EFF2]">Consultation Summary</h2>
+
+          <dl class="space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#EAF4F9] flex items-center justify-center flex-shrink-0">
+                <span class="font-display font-bold text-[#246F68]">{{ getInitials(bookingInfo.doctorName) }}</span>
+              </div>
+              <div>
+                <dt class="text-xs font-bold text-[#3978A8] tracking-widest uppercase mb-0.5">Doctor</dt>
+                <dd class="font-display text-base font-semibold text-[#123B56]">{{ bookingInfo.doctorName }}</dd>
+              </div>
+            </div>
+
+            <div class="border-t border-[#E8EFF2] pt-3 space-y-3">
+              <div>
+                <dt class="text-xs font-bold text-[#3978A8] tracking-widest uppercase mb-0.5">Speciality</dt>
+                <dd class="text-[#163A50]">{{ bookingInfo.speciality }}</dd>
+              </div>
+              <div>
+                <dt class="text-xs font-bold text-[#3978A8] tracking-widest uppercase mb-0.5">Date</dt>
+                <dd class="text-[#163A50]">{{ formatDateLabel(bookingInfo.date) }}</dd>
+              </div>
+              <div>
+                <dt class="text-xs font-bold text-[#3978A8] tracking-widest uppercase mb-0.5">Time</dt>
+                <dd class="text-[#163A50]">
+                  {{ formatTimeLabel(bookingInfo.startTime) }} – {{ formatTimeLabel(bookingInfo.endTime) }}
+                  @if (timeZone) {
+                    <span class="text-sm text-[#718391] ml-2" data-testid="appointment-timezone">{{ timeZone }}</span>
+                  }
+                  <span class="text-sm text-[#718391] ml-2">({{ bookingInfo.duration }} min)</span>
+                </dd>
+              </div>
+            </div>
+          </dl>
+        </section>
+
+        <!-- Details: sign-in interface, patient form, or guest form -->
+        <section class="lg:col-span-3 bg-[#FFFFFF] rounded-2xl border border-[#E8EFF2] p-6">
+          @if (guestMode) {
+            <h2 class="font-display text-lg font-bold text-[#163A50] mb-4 pb-3 border-b border-[#E8EFF2]">Your Details</h2>
+
+            <div class="flex items-start gap-3 rounded-xl border border-[#D9E5EA] bg-[#F3F8FB] p-4 mb-5">
+              <span class="material-symbols-outlined text-[20px] text-[#3978A8] flex-shrink-0 mt-0.5">person_outline</span>
+              <div>
+                <p class="text-sm font-medium text-[#163A50] mb-1">Booking as a guest</p>
+                <p class="text-sm text-[#526675]">
+                  No account is created and you will not sign in. We only need your details and how to reach you about this consultation.
+                </p>
+              </div>
+            </div>
+
+            @if (guestError) {
+              <div class="flex items-start gap-3 rounded-xl border border-[#F0C9C9] bg-[#FDF3F3] p-4 mb-5" role="alert">
+                <span class="material-symbols-outlined text-[20px] text-[#C62828] flex-shrink-0 mt-0.5">error_outline</span>
+                <p class="text-sm text-[#C62828]">{{ guestError }}</p>
+              </div>
+            }
+
+            <form (ngSubmit)="continueToPayment()" class="space-y-5">
+              <!-- First Name -->
+              <div>
+                <label for="guestFirstName" class="block text-sm font-medium text-[#163A50] mb-1.5">First Name <span class="text-[#C62828]">*</span></label>
+                <input
+                  type="text"
+                  id="guestFirstName"
+                  name="guestFirstName"
+                  [(ngModel)]="guestDetails.firstName"
+                  required
+                  autocomplete="given-name"
+                  placeholder="John"
+                  class="w-full px-4 py-3 rounded-xl border border-[#D9E5EA] bg-[#FFFFFF] text-[#163A50] placeholder-[#9AA8B2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+                />
+              </div>
+
+              <!-- Last Name -->
+              <div>
+                <label for="guestLastName" class="block text-sm font-medium text-[#163A50] mb-1.5">Last Name <span class="text-[#C62828]">*</span></label>
+                <input
+                  type="text"
+                  id="guestLastName"
+                  name="guestLastName"
+                  [(ngModel)]="guestDetails.lastName"
+                  required
+                  autocomplete="family-name"
+                  placeholder="Doe"
+                  class="w-full px-4 py-3 rounded-xl border border-[#D9E5EA] bg-[#FFFFFF] text-[#163A50] placeholder-[#9AA8B2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+                />
+              </div>
+
+              <!-- Email -->
+              <div>
+                <label for="guestEmail" class="block text-sm font-medium text-[#163A50] mb-1.5">Email <span class="text-[#C62828]">*</span></label>
+                <input
+                  type="email"
+                  id="guestEmail"
+                  name="guestEmail"
+                  [(ngModel)]="guestDetails.email"
+                  required
+                  autocomplete="email"
+                  placeholder="john.doe@example.com"
+                  class="w-full px-4 py-3 rounded-xl border border-[#D9E5EA] bg-[#FFFFFF] text-[#163A50] placeholder-[#9AA8B2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+                />
+              </div>
+
+              <!-- Country -->
+              <div>
+                <label for="guestCountry" class="block text-sm font-medium text-[#163A50] mb-1.5">Country <span class="text-[#C62828]">*</span></label>
+                <input
+                  type="text"
+                  id="guestCountry"
+                  name="guestCountry"
+                  [(ngModel)]="guestDetails.country"
+                  required
+                  autocomplete="country-name"
+                  placeholder="France"
+                  class="w-full px-4 py-3 rounded-xl border border-[#D9E5EA] bg-[#FFFFFF] text-[#163A50] placeholder-[#9AA8B2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+                />
+              </div>
+
+              <!-- City -->
+              <div>
+                <label for="guestCity" class="block text-sm font-medium text-[#163A50] mb-1.5">City</label>
+                <input
+                  type="text"
+                  id="guestCity"
+                  name="guestCity"
+                  [(ngModel)]="guestDetails.city"
+                  autocomplete="address-level2"
+                  placeholder="Paris"
+                  class="w-full px-4 py-3 rounded-xl border border-[#D9E5EA] bg-[#FFFFFF] text-[#163A50] placeholder-[#9AA8B2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+                />
+              </div>
+
+<!-- Previous UI label: "WhatsApp Number".
+     New UI label: "Phone Number".
+     Reason: use a generic contact label without changing the API. -->
+              <!-- Phone number -->
+              <div>
+                <label for="guestWhatsapp" class="block text-sm font-medium text-[#163A50] mb-1.5">Phone Number <span class="text-[#C62828]">*</span></label>
+                <input
+                  type="tel"
+                  id="guestWhatsapp"
+                  name="guestWhatsapp"
+                  [(ngModel)]="guestDetails.phoneNumber"
+                  required
+                  autocomplete="tel"
+                  placeholder="+33 6 12 34 56 78"
+                  class="w-full px-4 py-3 rounded-xl border border-[#D9E5EA] bg-[#FFFFFF] text-[#163A50] placeholder-[#9AA8B2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+                />
+                <p class="mt-1.5 text-sm text-[#718391]">How we will contact you about this consultation.</p>
+              </div>
+
+              <!-- Preferred channel -->
+              <div>
+                <label for="guestChannel" class="block text-sm font-medium text-[#163A50] mb-1.5">Preferred contact method</label>
+                <select
+                  id="guestChannel"
+                  name="guestChannel"
+                  [(ngModel)]="guestDetails.communicationMethod"
+                  class="w-full px-4 py-3 rounded-xl border border-[#D9E5EA] bg-[#FFFFFF] text-[#163A50] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+                >
+                  <option value="whatsapp">WhatsApp</option>
+                  <option value="email">Email</option>
+                  <option value="sms">SMS</option>
+                </select>
+              </div>
+
+              <div class="rounded-xl border border-[#E8EFF2] bg-[#FDFAF5] p-4">
+                <p class="text-sm text-[#5A5A50]">
+                  A guest booking does not create an account. If you already have one, signing in keeps your consultation history together.
+                </p>
+              </div>
+
+              <!-- Continue to payment -->
+              <div class="pt-4 border-t border-[#E8EFF2]">
+                <button
+                  type="submit"
+                  [disabled]="!canContinueAsGuest"
+                  class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-display font-bold text-base transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+                  [class.bg-[#123B56]]="canContinueAsGuest"
+                  [class.hover:bg-[#0B2D42]]="canContinueAsGuest"
+                  [class.text-[#FFFFFF]]="canContinueAsGuest"
+                  [class.bg-[#F3F8FB]]="!canContinueAsGuest"
+                  [class.text-[#718391]]="!canContinueAsGuest"
+                >
+                  Continue to Payment
+                  <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </button>
+              </div>
+            </form>
+          } @else if (isAuthenticated) {
+            <h2 class="font-display text-lg font-bold text-[#163A50] mb-4 pb-3 border-b border-[#E8EFF2]">Your Details</h2>
+
+            @if (signedInName) {
+              <div class="flex items-start gap-3 rounded-xl border border-[#D9E5EA] bg-[#F3F8FB] p-4 mb-5">
+                <span class="material-symbols-outlined text-[20px] text-[#3978A8] flex-shrink-0 mt-0.5">person</span>
+                <div>
+                  <p class="text-sm font-medium text-[#163A50] mb-1">Signed in as {{ signedInName }}</p>
+                  <p class="text-sm text-[#526675]">Confirm the details below so we can reach you about this consultation.</p>
+                </div>
+              </div>
+            }
+
+            <form (ngSubmit)="continueToPayment()" #patientForm="ngForm" class="space-y-5">
+              <!-- First Name -->
+              <div>
+                <label for="firstName" class="block text-sm font-medium text-[#163A50] mb-1.5">First Name <span class="text-[#C62828]">*</span></label>
+                <input
+                  type="text"
+                  id="firstName"
+                  name="firstName"
+                  [(ngModel)]="patientDetails.firstName"
+                  #firstName="ngModel"
+                  required
+                  class="w-full px-4 py-3 rounded-xl border bg-[#FFFFFF] text-[#163A50] placeholder-[#9AA8B2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+                  [class.border-[#C62828]]="isFieldInvalid('firstName')"
+                  [class.border-[#D9E5EA]]="!isFieldInvalid('firstName')"
+                  [class.focus:border-[#2F8F83]]="true"
+                  placeholder="John"
+                  autocomplete="given-name"
+                />
+                @if (isFieldInvalid('firstName')) {
+                  <p class="mt-1.5 text-sm text-[#C62828]">{{ getFieldError('firstName') }}</p>
+                }
+              </div>
+
+              <!-- Last Name -->
+              <div>
+                <label for="lastName" class="block text-sm font-medium text-[#163A50] mb-1.5">Last Name <span class="text-[#C62828]">*</span></label>
+                <input
+                  type="text"
+                  id="lastName"
+                  name="lastName"
+                  [(ngModel)]="patientDetails.lastName"
+                  #lastName="ngModel"
+                  required
+                  class="w-full px-4 py-3 rounded-xl border bg-[#FFFFFF] text-[#163A50] placeholder-[#9AA8B2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+                  [class.border-[#C62828]]="isFieldInvalid('lastName')"
+                  [class.border-[#D9E5EA]]="!isFieldInvalid('lastName')"
+                  [class.focus:border-[#2F8F83]]="true"
+                  placeholder="Doe"
+                  autocomplete="family-name"
+                />
+                @if (isFieldInvalid('lastName')) {
+                  <p class="mt-1.5 text-sm text-[#C62828]">{{ getFieldError('lastName') }}</p>
+                }
+              </div>
+
+              <!-- Email -->
+              <div>
+                <label for="email" class="block text-sm font-medium text-[#163A50] mb-1.5">Email <span class="text-[#C62828]">*</span></label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  [(ngModel)]="patientDetails.email"
+                  #email="ngModel"
+                  required
+                  class="w-full px-4 py-3 rounded-xl border bg-[#FFFFFF] text-[#163A50] placeholder-[#9AA8B2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+                  [class.border-[#C62828]]="isFieldInvalid('email')"
+                  [class.border-[#D9E5EA]]="!isFieldInvalid('email')"
+                  [class.focus:border-[#2F8F83]]="true"
+                  placeholder="john.doe@example.com"
+                  autocomplete="email"
+                />
+                @if (isFieldInvalid('email')) {
+                  <p class="mt-1.5 text-sm text-[#C62828]">{{ getFieldError('email') }}</p>
+                }
+              </div>
+
+              <!-- Phone -->
+              <div>
+                <label for="phone" class="block text-sm font-medium text-[#163A50] mb-1.5">Phone Number <span class="text-[#C62828]">*</span></label>
+                <input
+                  type="tel"
+                  id="phone"
+                  name="phone"
+                  [(ngModel)]="patientDetails.phone"
+                  #phone="ngModel"
+                  required
+                  class="w-full px-4 py-3 rounded-xl border bg-[#FFFFFF] text-[#163A50] placeholder-[#9AA8B2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+                  [class.border-[#C62828]]="isFieldInvalid('phone')"
+                  [class.border-[#D9E5EA]]="!isFieldInvalid('phone')"
+                  [class.focus:border-[#2F8F83]]="true"
+                  placeholder="+1 (555) 123-4567"
+                  autocomplete="tel"
+                />
+                @if (isFieldInvalid('phone')) {
+                  <p class="mt-1.5 text-sm text-[#C62828]">{{ getFieldError('phone') }}</p>
+                }
+              </div>
+
+              <!-- Continue -->
+              <div class="pt-4 border-t border-[#E8EFF2]">
+                <button
+                  type="submit"
+                  [disabled]="!canContinue"
+                  class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-display font-bold text-base transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+                  [class.bg-[#123B56]]="canContinue"
+                  [class.hover:bg-[#0B2D42]]="canContinue"
+                  [class.text-[#FFFFFF]]="canContinue"
+                  [class.bg-[#F3F8FB]]="!canContinue"
+                  [class.text-[#718391]]="!canContinue"
+                >
+                  Continue
+                  <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </button>
+              </div>
+            </form>
+          } @else {
+            <h2 class="font-display text-lg font-bold text-[#163A50] mb-2 pb-3 border-b border-[#E8EFF2]">Sign in to continue</h2>
+            <p class="text-sm text-[#526675] mb-5">
+              Sign in to your account to continue with this consultation, create an account, or book without one.
+            </p>
+
+            @if (loginError) {
+              <div class="flex items-start gap-3 rounded-xl border border-[#F0C9C9] bg-[#FDF3F3] p-4 mb-5" role="alert">
+                <span class="material-symbols-outlined text-[20px] text-[#C62828] flex-shrink-0 mt-0.5">error_outline</span>
+                <p class="text-sm text-[#C62828]">{{ loginError }}</p>
+              </div>
+            }
+
+            <form (ngSubmit)="attemptLogin()" class="space-y-5">
+              <!-- Email -->
+              <div>
+                <label for="loginEmail" class="block text-sm font-medium text-[#163A50] mb-1.5">Email or username <span class="text-[#C62828]">*</span></label>
+                <input
+                  type="text"
+                  id="loginEmail"
+                  name="loginEmail"
+                  [(ngModel)]="loginEmail"
+                  required
+                  autocomplete="username"
+                  placeholder="Enter your email or username"
+                  class="w-full px-4 py-3 rounded-xl border border-[#D9E5EA] bg-[#FFFFFF] text-[#163A50] placeholder-[#9AA8B2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+                />
+              </div>
+
+              <!-- Password -->
+              <div>
+                <label for="loginPassword" class="block text-sm font-medium text-[#163A50] mb-1.5">Password <span class="text-[#C62828]">*</span></label>
+                <input
+                  type="password"
+                  id="loginPassword"
+                  name="loginPassword"
+                  [(ngModel)]="loginPassword"
+                  required
+                  autocomplete="current-password"
+                  placeholder="Enter your password"
+                  class="w-full px-4 py-3 rounded-xl border border-[#D9E5EA] bg-[#FFFFFF] text-[#163A50] placeholder-[#9AA8B2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+                />
+              </div>
+
+              <!-- Login -->
+              <button
+                type="submit"
+                [disabled]="!canSubmitLogin"
+                class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-display font-bold text-base transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+                [class.bg-[#123B56]]="canSubmitLogin"
+                [class.hover:bg-[#0B2D42]]="canSubmitLogin"
+                [class.text-[#FFFFFF]]="canSubmitLogin"
+                [class.bg-[#F3F8FB]]="!canSubmitLogin"
+                [class.text-[#718391]]="!canSubmitLogin"
+              >
+                Login
+                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+              </button>
+            </form>
+
+            <div class="pt-4 border-t border-[#E8EFF2] flex flex-col gap-2">
+              <button
+                type="button"
+                (click)="selectAuthChoice('register')"
+                class="text-left text-sm font-medium text-[#3978A8] hover:text-[#246F68] hover:underline focus:outline-none focus:ring-2 focus:ring-[#2F8F83] rounded"
+              >
+                Create Account
+              </button>
+              <button
+                type="button"
+                (click)="selectAuthChoice('guest')"
+                class="text-left text-sm font-medium text-[#3978A8] hover:text-[#246F68] hover:underline focus:outline-none focus:ring-2 focus:ring-[#2F8F83] rounded"
+              >
+                Continue as Guest
+              </button>
+            </div>
+          }
+        </section>
+      </div>
+    }
+  </main>
+</div>

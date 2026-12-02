@@ -1,0 +1,107 @@
+<header class="f-hero" aria-labelledby="h1">
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb"><a routerLink="/">Home</a><span class="ms" aria-hidden="true">chevron_right</span><span aria-current="page">FAQs</span></nav>
+    <div class="f-top">
+      <div>
+        <p class="eyebrow">FAQs</p>
+        <h1 id="h1">Questions, answered.</h1>
+        <p class="lead">Short, plain answers about second medical opinions, your documents, the doctors and your privacy.</p>
+      </div>
+      <div class="search" role="search">
+        <label class="lb" for="q">Search all questions and answers</label>
+        <div class="sbox">
+          <span class="ms" aria-hidden="true">search</span>
+          <input id="q" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Search, for example “refund”" aria-controls="faqs" aria-describedby="scount" [value]="query()" (input)="onSearch($event)" (keydown.escape)="clearSearch()">
+          <button class="sclear" type="button" aria-label="Clear search" [hidden]="!query()" (click)="clearSearch(true)"><span class="ms" aria-hidden="true">close</span></button>
+        </div>
+        <p class="scount" id="scount" role="status" aria-live="polite">
+          @if (!terms().length) { {{ total }} questions in {{ sections.length }} topics }
+          @else if (matchCount() === 0) { No answers found }
+          @else { <b>{{ matchCount() }}</b> {{ matchCount() === 1 ? 'answer' : 'answers' }} found }
+        </p>
+      </div>
+    </div>
+    <div class="cats" aria-label="Jump to a topic">
+      <span class="cats-k">Jump to</span>
+      @for (s of sections; track s.id) {
+        <a [class]="'cat ' + s.cls" [href]="'#' + s.id" (click)="goTo(s.id, $event)"><span class="ci"><span class="ms" aria-hidden="true">{{ s.icon }}</span></span>{{ s.title }}<i>{{ s.items.length }}</i></a>
+      }
+    </div>
+  </div>
+</header>
+
+<app-section-pill [sections]="pillSections" [offset]="150" />
+
+<main id="faqs">
+  @for (s of sections; track s.id) {
+    <section [class]="'f-sec ' + s.bg" [id]="s.id" [attr.data-nav]="s.id" [attr.aria-labelledby]="'h-' + s.id" [hidden]="visibleIn(s).length === 0">
+      <div class="wrap">
+        <div class="f-grid">
+          <div [class]="'cat-head ' + s.cls">
+            <span class="ic"><span class="ms" aria-hidden="true">{{ s.icon }}</span></span>
+            <h2 class="h2" [id]="'h-' + s.id">{{ s.title }}</h2>
+            <p class="d">{{ s.d }}</p>
+            <button class="ex" type="button" [attr.aria-label]="(allOpen(s) ? 'Collapse' : 'Expand') + ' all questions in ' + s.title" (click)="toggleAll(s)"><span class="ms" aria-hidden="true">{{ allOpen(s) ? 'unfold_less' : 'unfold_more' }}</span><span class="exl">{{ allOpen(s) ? 'Collapse all' : 'Expand all' }}</span></button>
+          </div>
+          <ul class="qs">
+            @for (it of s.items; track it.id) {
+              <li class="qa" [class.open]="isOpen(it.id)" [id]="'q-' + it.id" [hidden]="!matches(it)">
+                <h3 class="q"><button type="button" class="q-btn" [id]="'qb-' + it.id" [attr.aria-expanded]="isOpen(it.id)" [attr.aria-controls]="'qp-' + it.id" (click)="toggle(it.id)" (keydown)="onKey($event)"><span class="qt" [innerHTML]="mark(it.q)"></span><span class="chev"><span class="ms" aria-hidden="true">expand_more</span></span></button></h3>
+                <div class="panel" [id]="'qp-' + it.id" role="region" [attr.aria-labelledby]="'qb-' + it.id">
+                  <div class="panel-in">
+                    <div class="ans" [innerHTML]="mark(it.a)"></div>
+                    <div class="a-foot">
+                      @if (it.rel; as rel) {
+                        <span class="rel">
+                          @if (rel.route.startsWith('#')) {
+                            <a [href]="rel.route" (click)="goQuestion(rel.route.slice(1), $event)">{{ rel.label }}<span class="ms" aria-hidden="true">arrow_downward</span></a>
+                          } @else {
+                            <a [routerLink]="rel.route">{{ rel.label }}<span class="ms" aria-hidden="true">arrow_forward</span></a>
+                          }
+                        </span>
+                      }
+                      <button class="mini" type="button" (click)="copyLink(it.id)"><span class="ms" aria-hidden="true">link</span>Copy link</button>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+  }
+</main>
+
+<section class="empty" [class.on]="terms().length > 0 && matchCount() === 0" aria-live="polite">
+  <div class="wrap"><div class="empty-in">
+    <span class="ms big" aria-hidden="true">search_off</span>
+    <h2>No answer found@if (query().trim()) { for “{{ query().trim() }}” }</h2>
+    <p>Try fewer words, or ask our care desk. We will point you to the right answer.</p>
+    <div class="row"><a class="btn btn-navy" href="#contact" (click)="goTo('contact', $event)"><span>Ask our care desk</span><span class="ms" aria-hidden="true">arrow_downward</span></a><button class="btn btn-line" type="button" (click)="clearSearch(true)">Clear search</button></div>
+  </div></div>
+</section>
+
+<section class="cb" id="contact" aria-labelledby="cb-h">
+  <div class="wrap">
+    <div class="cb-panel">
+      <div class="cb-grid">
+        <div>
+          <p class="eyebrow">Care desk</p>
+          <h2 id="cb-h">Still have a question?</h2>
+          <p class="sub">If the answer is not here, write to the care desk. You can also start your second opinion request now and add your questions as you go.</p>
+          <div class="cb-row">
+            <a class="btn btn-light" href="mailto:contact@waruwenjo.com"><span class="ms" aria-hidden="true" style="font-size: 18px">mail</span><span>Email the care desk</span></a>
+            <a class="btn btn-outline" routerLink="/doctors"><span>Request a Second Opinion</span><span class="ms" aria-hidden="true" style="font-size: 18px">arrow_forward</span></a>
+          </div>
+        </div>
+        <div class="cb-card">
+          <div class="cd"><b>Email</b><span class="v">contact&#64;waruwenjo.com</span><button class="copy" type="button" (click)="copyText('contact@waruwenjo.com', 'Email address copied. Paste it into your email app.')"><span class="ms" aria-hidden="true">content_copy</span>Copy</button></div>
+          <div class="cd"><b>Phone</b><span class="v">+91 7349251395</span><button class="copy" type="button" (click)="copyText('+91 7349251395', 'Phone number copied.')"><span class="ms" aria-hidden="true">content_copy</span>Copy</button></div>
+        </div>
+      </div>
+      <div class="cb-emerg"><span class="ms" aria-hidden="true">warning</span><p><b>WaruWenJo is not an emergency service.</b> If this is an emergency, call your local emergency number.</p></div>
+    </div>
+  </div>
+</section>
+<div class="toast" role="status" aria-live="polite" [class.show]="toastText() !== ''">{{ toastText() }}</div>

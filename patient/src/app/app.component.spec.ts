@@ -1,12 +1,13 @@
-import { CUSTOM_ELEMENTS_SCHEMA, importProvidersFrom } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
-import { IonicStorageModule } from '@ionic/storage-angular';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideTranslateService } from '@ngx-translate/core';
 
 import { AppComponent } from './app.component';
+import { StorageService } from './core/services/storage.service';
 
 describe('AppComponent', () => {
 
@@ -14,17 +15,17 @@ describe('AppComponent', () => {
   beforeEach(async () => {
 
     await TestBed.configureTestingModule({
-      imports: [
-        AppComponent,
-        TranslateModule.forRoot(),
-      ],
+      imports: [AppComponent],
       providers: [
         provideRouter([]),
         provideHttpClient(),
-        importProvidersFrom(IonicStorageModule.forRoot()),
+        provideHttpClientTesting(),
+        provideIonicAngular(),
         provideServiceWorker('ngsw-worker.js', { enabled: false }),
+        provideTranslateService(),
+        // In-memory stand-in so the test does not touch real browser storage.
+        { provide: StorageService, useValue: { get: async () => null, set: async () => undefined, remove: async () => undefined } },
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });
 
@@ -45,15 +46,15 @@ describe('AppComponent', () => {
     expect(menuItems[1].textContent).toContain('Outbox');
   });
 
-  // Outdated template check from default Ionic starter
-  xit('should have urls', () => {
+  // Replaces 'should have urls', which checked a starter-template menu (/folder/inbox) that this app does not have.
+  // It checks only that these parts are on the page, not how they behave.
+  it('should render the app shell', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
-    const app = fixture.nativeElement;
-    const menuItems = app.querySelectorAll('ion-item');
-    expect(menuItems.length).toEqual(12);
-    expect(menuItems[0].getAttribute('href')).toEqual('/folder/inbox');
-    expect(menuItems[1].getAttribute('href')).toEqual('/folder/outbox');
+    const app: HTMLElement = fixture.nativeElement;
+    for (const part of ['ion-router-outlet', 'app-offline-indicator', 'app-incoming-call', 'app-maintenance-overlay']) {
+      expect(app.querySelector(part)).withContext(part).not.toBeNull();
+    }
   });
 
 });

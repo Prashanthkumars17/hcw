@@ -1,201 +1,58 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE }}" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>{{ subject }}</title>
-    <!--[if mso]>
-    <noscript>
-        <xml>
-            <o:OfficeDocumentSettings>
-                <o:PixelsPerInch>96</o:PixelsPerInch>
-            </o:OfficeDocumentSettings>
-        </xml>
-    </noscript>
-    <![endif]-->
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background-color: #f1f5f9;
-            color: #1e293b;
-            line-height: 1.6;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-
-        .email-wrapper {
-            width: 100%;
-            background-color: #f1f5f9;
-            padding: 40px 0;
-        }
-
-        .email-container {
-            max-width: 600px;
-            margin: 0 auto;
-            background-color: #ffffff;
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.04);
-        }
-
-        .email-header {
-            background: {{ organisation.primary_color_patient|default:"#0891b2" }};
-            padding: {% if has_logo %}16px 32px{% else %}36px 32px{% endif %};
-            text-align: center;
-        }
-
-        .email-header img {
-            max-height: 80px;
-            max-width: 280px;
-        }
-
-        .email-header h1 {
-            margin: 0;
-            color: #ffffff;
-            font-size: 28px;
-            font-weight: 700;
-            letter-spacing: 2px;
-        }
-
-        .email-body {
-            padding: 36px 32px;
-            color: #334155;
-        }
-
-        .email-body p {
-            margin: 0 0 16px 0;
-            font-size: 15px;
-            line-height: 1.7;
-            color: #475569;
-        }
-
-        .email-body p:last-child {
-            margin-bottom: 0;
-        }
-
-        .email-body strong {
-            color: {{ organisation.primary_color_patient|default:"#0e7490" }};
-            font-weight: 600;
-        }
-
-        .email-body a {
-            color: {{ organisation.primary_color_patient|default:"#0891b2" }};
-        }
-
-        .btn-container {
-            text-align: center;
-            padding: 8px 0 4px 0;
-        }
-
-        .btn {
-            display: inline-block;
-            padding: 14px 36px;
-            background-color: {{ organisation.primary_color_patient|default:"#0891b2" }};
-            color: #ffffff !important;
-            text-decoration: none;
-            border-radius: 10px;
-            font-weight: 600;
-            font-size: 15px;
-            letter-spacing: 0.3px;
-            mso-padding-alt: 14px 36px;
-        }
-
-        .email-divider {
-            height: 1px;
-            background-color: #e2e8f0;
-            margin: 0 32px;
-        }
-
-        .email-footer {
-            padding: 24px 32px;
-            text-align: center;
-            color: #94a3b8;
-            font-size: 13px;
-            line-height: 1.6;
-        }
-
-        .email-footer p {
-            margin: 0 0 6px 0;
-        }
-
-        .email-footer a {
-            color: {{ organisation.primary_color_patient|default:"#0891b2" }};
-            text-decoration: none;
-        }
-
-        @media only screen and (max-width: 640px) {
-            .email-wrapper {
-                padding: 16px 12px;
-            }
-
-            .email-container {
-                border-radius: 12px;
-            }
-
-            .email-header {
-                padding: 28px 20px;
-            }
-
-            .email-header h1 {
-                font-size: 24px;
-            }
-
-            .email-body {
-                padding: 28px 20px;
-            }
-
-            .email-divider {
-                margin: 0 20px;
-            }
-
-            .email-footer {
-                padding: 20px;
-            }
-
-            .btn {
-                display: block;
-                text-align: center;
-            }
-        }
-    </style>
+    {% include "messaging/email_head.html" %}
 </head>
-<body>
-    <div class="email-wrapper">
-        <div class="email-container">
-            <div class="email-header">
-                {% if logo_mode == "url" and logo_url %}
-                <img src="{{ logo_url }}" alt="{{ branding }}">
-                {% elif has_logo %}
-                <img src="cid:logo" alt="{{ branding }}">
-                {% elif branding %}
-                <h1 style="margin:0;color:#ffffff;font-size:28px;font-weight:700;">{{ branding }}</h1>
-                {% endif %}
-            </div>
-
-            <div class="email-body">
-                {{ content|safe }}
-                {% if action_label %}
-                <div class="btn-container">
-                    <a href="{{access_link}}" class="btn">{{action_label}}</a>
-                </div>
-                {% endif %}
-            </div>
-
-            <div class="email-divider"></div>
-
-            {% if organisation and organisation.footer_patient %}
-            <div class="email-footer">
-                {{ organisation.footer_patient|safe }}
-            </div>
-            {% else %}
-            <div class="email-footer">
-                <p>{{ organisation.name }}</p>
-            </div>
-            {% endif %}
-        </div>
+<body style="margin: 0; padding: 0; background-color: #EEF5F9;">
+    <div style="display: none; max-height: 0; overflow: hidden; opacity: 0; color: transparent; font-size: 1px; line-height: 1px;">
+        {{ subject }}
     </div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #EEF5F9;">
+        <tr>
+            <td align="center" style="padding: 36px 14px 44px 14px;">
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="email-shell" style="width: 600px; max-width: 600px; background-color: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 2px rgba(11, 45, 66, 0.06), 0 8px 24px rgba(11, 45, 66, 0.06);">
+
+                    {% include "messaging/email_header.html" %}
+
+                    {# ---- Middle section: unique to each event ---- #}
+                    <tr>
+                        <td class="email-pad" style="padding: 34px 32px 36px 32px; background-color: #FFFFFF;">
+                            {% if inline.illustration %}
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                <tr>
+                                    <td align="center" style="padding: 0 0 20px 0;">
+                                        <img class="email-illustration" src="cid:{{ inline.illustration }}" width="156" height="104" alt="" style="display: block; width: 156px; height: 104px; border: 0;">
+                                    </td>
+                                </tr>
+                            </table>
+                            {% endif %}
+
+                            {% if email_heading %}
+                            <h1 class="email-h1" style="margin: 0 0 14px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 26px; line-height: 1.28; font-weight: 800; letter-spacing: -0.3px; color: #163A50;">{{ email_heading }}</h1>
+                            {% endif %}
+
+                            <div class="email-body-content" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.7; color: #4A5F6E;">
+                                {{ content|safe }}
+                            </div>
+
+                            {% if action_label %}
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 26px 0 0 0;">
+                                <tr>
+                                    <td align="center" bgcolor="{{ primary_color }}" style="border-radius: 10px;">
+                                        <a class="email-btn" href="{{ access_link }}" style="display: block; padding: 17px 24px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 700; line-height: 1.2; letter-spacing: 0.2px; color: #FFFFFF; text-decoration: none; border-radius: 10px;">{{ action_label }}</a>
+                                    </td>
+                                </tr>
+                            </table>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% include "messaging/email_footer.html" %}
+
+                </table>
+            </td>
+        </tr>
+    </table>
 </body>
 </html>
+

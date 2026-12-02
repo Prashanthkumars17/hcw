@@ -66,7 +66,7 @@ def handle_invites(appointment_id):
             # reminder would never reach them in time, so invite them to join
             # straight away instead of asking to confirm their presence.
             try:
-                last_reminder = int(config.appointment_last_reminder)
+                last_reminder = int(config.appointment_early_join_minutes)
             except (TypeError, ValueError):
                 last_reminder = 0
             if appointment.scheduled_at <= timezone.now() + timedelta(

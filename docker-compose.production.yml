@@ -22,6 +22,39 @@ x-backend-env: &backend-env
   DATABASE_NAME: "${POSTGRES_DB:-hcw}"
   DATABASE_USER: "${POSTGRES_USER:-hcw}"
   DATABASE_PASSWORD: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD}"
+  # File storage (S3). Set the four required values together, or none
+  S3_BUCKET_NAME: "${S3_BUCKET_NAME:-}"
+  S3_ENDPOINT_URL: "${S3_ENDPOINT_URL:-}"
+  S3_ACCESS_KEY: "${S3_ACCESS_KEY:-}"
+  S3_SECRET_KEY: "${S3_SECRET_KEY:-}"
+  S3_REGION: "${S3_REGION:-us-east-1}"
+  S3_ADDRESSING_STYLE: "${S3_ADDRESSING_STYLE:-auto}"
+  # Browser-facing LiveKit address
+  LIVEKIT_URL_FRONTEND: "${LIVEKIT_URL_FRONTEND:-}"
+  # Outgoing mail server
+  EMAIL_HOST: "${EMAIL_HOST:-}"
+  EMAIL_PORT: "${EMAIL_PORT:-25}"
+  EMAIL_USE_SSL: "${EMAIL_USE_SSL:-}"
+  EMAIL_USE_TLS: "${EMAIL_USE_TLS:-}"
+  EMAIL_HOST_USER: "${EMAIL_HOST_USER:-}"
+  EMAIL_HOST_PASSWORD: "${EMAIL_HOST_PASSWORD:-}"
+  DEFAULT_FROM_EMAIL: "${DEFAULT_FROM_EMAIL:-}"
+  EMAIL_RECIPIENT_OVERRIDE: "${EMAIL_RECIPIENT_OVERRIDE:-}"
+  # Text and links used in e-mails (defaults match backend/core/settings.py)
+  EMAIL_WEBSITE_URL: "${EMAIL_WEBSITE_URL:-https://www.waruwenjo.com/}"
+  EMAIL_TAGLINE: "${EMAIL_TAGLINE:-Your secure telemedicine platform}"
+  EMAIL_SUPPORT_EMAIL: "${EMAIL_SUPPORT_EMAIL:-contact@waruwenjo.com}"
+  EMAIL_SUPPORT_PHONE: "${EMAIL_SUPPORT_PHONE:-+91 7349251395}"
+  EMAIL_SUPPORT_ADDRESS: "${EMAIL_SUPPORT_ADDRESS:-}"
+  EMAIL_PRIVACY_POLICY_URL: "${EMAIL_PRIVACY_POLICY_URL:-https://www.waruwenjo.com/privacy-policy}"
+  EMAIL_TERMS_URL: "${EMAIL_TERMS_URL:-}"
+  EMAIL_CANCELLATION_POLICY_URL: "${EMAIL_CANCELLATION_POLICY_URL:-}"
+  EMAIL_REFUND_POLICY_URL: "${EMAIL_REFUND_POLICY_URL:-}"
+  EMAIL_UNSUBSCRIBE_URL: "${EMAIL_UNSUBSCRIBE_URL:-https://www.waruwenjo.com/unsubscribe}"
+  EMAIL_FACEBOOK_URL: "${EMAIL_FACEBOOK_URL:-https://www.facebook.com/waruwenjo}"
+  EMAIL_X_URL: "${EMAIL_X_URL:-https://x.com/waruwenjo}"
+  EMAIL_INSTAGRAM_URL: "${EMAIL_INSTAGRAM_URL:-https://www.instagram.com/waruwenjo}"
+  EMAIL_LINKEDIN_URL: "${EMAIL_LINKEDIN_URL:-https://www.linkedin.com/company/waruwenjo}"
 
 x-backend-runtime-env: &backend-runtime-env
   <<: *backend-env

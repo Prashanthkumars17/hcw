@@ -65,6 +65,48 @@ EMAIL_USE_SSL = os.getenv("EMAIL_USE_SSL", False)
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", False)
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
+# Optional delivery override for testing: when set, every outgoing email is
+# addressed to this mailbox instead of the message's real recipient. Empty by
+# default, which keeps the production behaviour (send to each recipient).
+EMAIL_RECIPIENT_OVERRIDE = os.getenv("EMAIL_RECIPIENT_OVERRIDE")
+
+# Branding, contact details and legal links shared by every transactional email.
+# They are environment-driven so a deployment can change a URL or a phone number
+# in one place instead of editing the 14 message templates. Empty values are
+# omitted from the rendered email rather than producing a dead link.
+EMAIL_WEBSITE_URL = os.getenv("EMAIL_WEBSITE_URL", "https://www.waruwenjo.com/")
+EMAIL_TAGLINE = os.getenv("EMAIL_TAGLINE", "Your secure telemedicine platform")
+EMAIL_SUPPORT_EMAIL = os.getenv("EMAIL_SUPPORT_EMAIL", "contact@waruwenjo.com")
+EMAIL_SUPPORT_PHONE = os.getenv("EMAIL_SUPPORT_PHONE", "+91 7349251395")
+EMAIL_SUPPORT_ADDRESS = os.getenv("EMAIL_SUPPORT_ADDRESS", "")
+# Second-opinion policy pages. Left empty on purpose: they must be provided by
+# the deployment once the teleconsultation policy pages exist, and are then
+# rendered automatically in every email footer.
+# Privacy policy and unsubscribe page of the main website. Both destinations are
+# the ones the site itself links to (navigation/cookie banner and route table);
+# they are overridable per deployment.
+EMAIL_PRIVACY_POLICY_URL = os.getenv(
+    "EMAIL_PRIVACY_POLICY_URL", "https://www.waruwenjo.com/privacy-policy"
+)
+EMAIL_TERMS_URL = os.getenv("EMAIL_TERMS_URL", "")
+EMAIL_CANCELLATION_POLICY_URL = os.getenv("EMAIL_CANCELLATION_POLICY_URL", "")
+EMAIL_REFUND_POLICY_URL = os.getenv("EMAIL_REFUND_POLICY_URL", "")
+# Existing unsubscribe page of the main website. Linked from every e-mail
+# footer as a placeholder until recipient preferences are stored in HCW.
+EMAIL_UNSUBSCRIBE_URL = os.getenv(
+    "EMAIL_UNSUBSCRIBE_URL", "https://www.waruwenjo.com/unsubscribe"
+)
+# Social profiles shown in the email footer (omitted when a value is empty).
+EMAIL_FACEBOOK_URL = os.getenv(
+    "EMAIL_FACEBOOK_URL", "https://www.facebook.com/waruwenjo"
+)
+EMAIL_X_URL = os.getenv("EMAIL_X_URL", "https://x.com/waruwenjo")
+EMAIL_INSTAGRAM_URL = os.getenv(
+    "EMAIL_INSTAGRAM_URL", "https://www.instagram.com/waruwenjo"
+)
+EMAIL_LINKEDIN_URL = os.getenv(
+    "EMAIL_LINKEDIN_URL", "https://www.linkedin.com/company/waruwenjo"
+)
 
 # Clamav Antivirus
 if os.getenv("CLAMD_SOCKET"):
@@ -302,6 +344,14 @@ REST_FRAMEWORK = {
         "verification_code_ip": "10/min",
         "anonymous_token": "5/min",
         "openid": "10/min",
+        # Cross-application sign-in hand-off (WaruWenJo -> patient app): one
+        # code is issued and redeemed per booking, so a low cap is plenty.
+        "auth_handoff": "20/min",
+        # Guest booking is anonymous, so it gets its own cap: enough to place a
+        # booking and retry it once, low enough to keep the anonymous surface
+        # small. An idempotent replay of a token already accepted is excluded
+        # from this limit by GuestBookingThrottle.
+        "guest_booking": "10/min",
     },
 }
 
@@ -383,7 +433,7 @@ SWAGGER_SETTINGS = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "HCW@Home API",
+    "TITLE": "WaruWenJo API",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "SWAGGER_UI_DIST": "SIDECAR",
@@ -507,7 +557,7 @@ FCM_DJANGO_SETTINGS = {
 WEBPUSH_VAPID_PRIVATE_KEY = os.getenv("WEBPUSH_VAPID_PRIVATE_KEY")
 WEBPUSH_VAPID_PUBLIC_KEY = os.getenv("WEBPUSH_VAPID_PUBLIC_KEY")
 WEBPUSH_VAPID_CLAIMS_EMAIL = os.getenv(
-    "WEBPUSH_VAPID_CLAIMS_EMAIL", "mailto:admin@hcw-at-home.com"
+    "WEBPUSH_VAPID_CLAIMS_EMAIL", "mailto:admin@waruwenjo.com"
 )
 
 ENCRYPTION_KEY = os.getenv("ENCRYPTION_KEY")
@@ -532,13 +582,13 @@ SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 # Unfold Admin Configuration
 UNFOLD = {
     "SHOW_LANGUAGES": True,
-    "SITE_TITLE": _("HCW@Home Admin"),
-    "SITE_HEADER": _("HCW@Home Administration"),
+    "SITE_TITLE": _("WaruWenJo Admin"),
+    "SITE_HEADER": _("WaruWenJo Administration"),
     "SITE_URL": "/",
     "DASHBOARD_CALLBACK": "core.views.dashboard_callback",
     "SITE_ICON": {
-        "light": lambda request: "/static/users/img/logo-full.svg",
-        "dark": lambda request: "/static/users/img/logo-full.svg",
+        "light": lambda request: "/static/users/img/logo-full.png",
+        "dark": lambda request: "/static/users/img/logo-full.png",
     },
     "SIDEBAR": {
         "show_search": True,
@@ -871,7 +921,7 @@ UNFOLD = {
 # picked up by makemessages.
 CONSTANCE_CONFIG = {
     "site_name": (
-        "HCW@Home",
+        "WaruWenJo",
         gettext_noop("The name of the application displayed to users"),
     ),
     "patient_base_url": (
@@ -1053,7 +1103,7 @@ CONSTANCE_CONFIG = {
         "",
         gettext_noop(
             "Platform certification blob (JSON) authorizing this host for the native app. "
-            "Get certificated on https://hcw-at-home.com/get-certificate/."
+            "Get certificated on https://waruwenjo.com/get-certificate/."
         ),
     ),
     "enable_deeplink": (
@@ -1345,7 +1395,7 @@ CONSTANCE_FIELDSET_DESCRIPTIONS = {
 }
 
 # CORS Configuration
-CORS_ALLOW_ALL_ORIGINS = DEBUG  # Only allow all origins in DEBUG mode
+CORS_ALLOW_ALL_ORIGINS = False  # Only allow all origins in DEBUG mode
 CORS_ALLOW_CREDENTIALS = True
 # Capacitor mobile apps serve the WebView from these fixed origins.
 # Extra origins (e.g. web front-ends) can be added via the CORS_ALLOWED_ORIGINS env var.
@@ -1354,6 +1404,7 @@ CORS_ALLOWED_ORIGINS = [
     "https://localhost",  # Capacitor Android
     "capacitor://localhost",  # Capacitor iOS
     "http://localhost",  # Capacitor Android (cleartext)
+    "http://localhost:8081",  # HCW Patient app
 ] + [origin.strip() for origin in cors_origins.split(",") if origin.strip()]
 CORS_ALLOW_HEADERS = [
     "accept",
@@ -1558,14 +1609,12 @@ if not _s3_missing:
                 "endpoint_url": S3_ENDPOINT_URL,
                 "access_key": S3_ACCESS_KEY,
                 "secret_key": S3_SECRET_KEY,
+                "region_name": S3_REGION,
                 "verify": False if S3_VERIFY == "false" else True,
                 "client_config": Config(
                     retries={"max_attempts": 3, "mode": "standard"},
                     request_checksum_calculation="when_required",
                     response_checksum_validation="when_required",
-                    # S3_ADDRESSING_STYLE was declared but never applied, so
-                    # setting it to "path" (required by MinIO/Ceph deployments
-                    # whose bucket is not a DNS subdomain) had no effect.
                     s3={"addressing_style": S3_ADDRESSING_STYLE},
                 ),
                 "transfer_config": TransferConfig(
@@ -1586,6 +1635,13 @@ LIVEKIT_S3_ENDPOINT_URL = os.getenv("LIVEKIT_S3_ENDPOINT_URL", S3_ENDPOINT_URL)
 LIVEKIT_S3_ACCESS_KEY = os.getenv("LIVEKIT_S3_ACCESS_KEY", S3_ACCESS_KEY)
 LIVEKIT_S3_SECRET_KEY = os.getenv("LIVEKIT_S3_SECRET_KEY", S3_SECRET_KEY)
 LIVEKIT_S3_REGION = os.getenv("LIVEKIT_S3_REGION", S3_REGION)
+
+# Frontend/Browser-accessible LiveKit URL. The backend SDK uses Server.url
+# (typically a Docker-internal hostname like "ws://livekit:8083"). Browsers
+# cannot resolve Docker hostnames, so this separate URL (e.g.
+# "ws://localhost:8083") is returned to the frontend instead. Falls back to
+# LIVEKIT_URL when unset for backward compatibility.
+LIVEKIT_URL_FRONTEND = os.getenv("LIVEKIT_URL_FRONTEND", os.getenv("LIVEKIT_URL", ""))
 
 # Recording task configuration
 RECORDING_CHECK_INITIAL_DELAY = int(

@@ -563,7 +563,7 @@
     "knownSubtitle": "النسخ المتصل بها مؤخرًا",
     "emptyHint": "لم يتم إعداد أي نسخة بعد. أضف واحدة أدناه.",
     "addTitle": "إضافة نسخة",
-    "hostPlaceholder": "example.consult.hcw-at-home.com",
+    "hostPlaceholder": "example.consult.waruwenjo.com",
     "addButton": "إضافة واتصال",
     "confirmRemoveTitle": "إزالة النسخة؟",
     "confirmRemoveMessage": "هل تريد إزالة {{host}} من النسخ المحفوظة؟"
@@ -584,7 +584,7 @@
       "expired": "انتهت صلاحية توقيع هذه النسخة.",
       "invalid-signature": "توقيع هذه النسخة غير صالح.",
       "identity-probe-failed": "تعذّر الوصول إلى هذه النسخة للتحقق من هويتها.",
-      "not-hcw-backend": "لا يبدو أن هذا الخادم نسخة من HCW."
+      "not-hcw-backend": "لا يبدو أن هذا الخادم نسخة من WaruWenJo."
     }
   },
   "practitioner": {

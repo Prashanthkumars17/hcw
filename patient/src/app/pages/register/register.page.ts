@@ -48,7 +48,6 @@ export class RegisterPage implements OnInit {
   showConfirmPassword = false;
   registrationEnabled = true;
   loading = true;
-  successMessage: string | null = null;
 
   constructor(
     private fb: FormBuilder,
@@ -71,9 +70,11 @@ export class RegisterPage implements OnInit {
   }
 
   private returnAction: string | null = null;
+  private returnUrl: string | null = null;
 
   ngOnInit() {
     this.returnAction = this.route.snapshot.queryParamMap.get('action');
+    this.returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
 
     this.authService.getConfig().subscribe({
         // getConfig() emits null when the backend is unreachable.
@@ -120,11 +121,13 @@ export class RegisterPage implements OnInit {
       await loading.present();
 
       this.authService.register(this.registerForm.value).subscribe({
-        next: async (response) => {
+        next: async () => {
           await loading.dismiss();
-          this.successMessage =
-            response.detail ||
-            this.t.instant('register.verificationEmailSent');
+          if (this.authService.isAuthenticatedValue) {
+            this.navCtrl.navigateRoot('/home');
+          } else {
+            this.goToLoginAfterRegister();
+          }
         },
         error: async (error) => {
           await loading.dismiss();
@@ -153,6 +156,14 @@ export class RegisterPage implements OnInit {
   }
 
   goToLogin() {
+    if (this.returnUrl) {
+      this.navCtrl.navigateBack("/login", {
+        queryParams: {
+          returnUrl: this.returnUrl,
+        }
+      });
+      return;
+    }
     if (this.returnAction) {
       this.navCtrl.navigateBack("/login", {
         queryParams: {
@@ -162,5 +173,20 @@ export class RegisterPage implements OnInit {
     } else {
       this.navCtrl.navigateBack("/login");
     }
+  }
+
+  /** Navigate to login after registration, prefilling the registered email. */
+  private goToLoginAfterRegister(): void {
+    const queryParams: Record<string, string> = {};
+    const email = this.registerForm.get('email')?.value?.trim();
+    if (email) {
+      queryParams['email'] = email;
+    }
+    if (this.returnUrl) {
+      queryParams['returnUrl'] = this.returnUrl;
+    } else if (this.returnAction) {
+      queryParams['action'] = this.returnAction;
+    }
+    this.navCtrl.navigateBack('/login', { queryParams });
   }
 }

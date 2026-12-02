@@ -37,7 +37,7 @@ export class AppHeaderComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   currentUser = signal<User | null>(null);
-  branding = signal<string>("HCW");
+  branding = signal<string>("WaruWenJo");
   siteLogo = signal<string | null>(null);
   unreadNotificationCount = signal(0);
 

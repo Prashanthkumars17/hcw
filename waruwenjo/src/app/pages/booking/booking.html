@@ -1,0 +1,244 @@
+<div class="min-h-screen bg-[#FAF9F6]">
+  <!-- Page Header -->
+  <header class="bg-[#FFFFFF] border-b border-[#E8EFF2]">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+      <div class="flex items-center gap-4">
+        <a
+          routerLink="/doctors"
+          class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#F3F8FB] text-[#123B56] border border-[#D9E5EA] hover:bg-[#EAF4F9] hover:border-[#3978A8] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+          aria-label="Back to specialists"
+        >
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        </a>
+        <div>
+          <p class="text-xs font-bold text-[#3978A8] tracking-widest uppercase mb-1">Book a Consultation</p>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#123B56] tracking-tight leading-[1.15]">
+            Select Date & Time
+          </h1>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+    <!-- Timezone fallback: the browser could not report a timezone, so the
+         guest must choose one before availability can be shown. -->
+    @if (timezoneSelectionRequired) {
+      <div class="bg-[#FFFFFF] rounded-2xl border border-[#E8EFF2] p-8 sm:p-12 max-w-2xl mx-auto">
+        <span class="material-symbols-outlined text-[48px] text-[#3978A8] block mb-3">public</span>
+        <h2 class="font-display text-xl font-bold text-[#163A50] mb-2">Select your timezone</h2>
+        <p class="text-[#526675] mb-6">
+          We couldn't detect your timezone automatically. Please select your timezone so we can show appointment times correctly.
+        </p>
+        <label for="booking-timezone" class="block text-sm font-medium text-[#163A50] mb-1.5">
+          Timezone <span class="text-[#C62828]">*</span>
+        </label>
+        <select
+          id="booking-timezone"
+          name="timezone"
+          (change)="onTimezoneChange($event)"
+          class="w-full px-4 py-3 rounded-xl border border-[#D9E5EA] bg-[#FFFFFF] text-[#163A50] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+        >
+          <option value="" disabled>Select your timezone…</option>
+          @for (zone of timezones; track zone) {
+            <option [value]="zone" [selected]="zone === timezone">{{ zone }}</option>
+          }
+        </select>
+      </div>
+    }
+
+    <!-- Loading State -->
+    @if (state === 'loading') {
+      <div class="bg-[#FFFFFF] rounded-2xl border border-[#E8EFF2] p-8 sm:p-12 text-center">
+        <span class="material-symbols-outlined text-[48px] text-[#3978A8] block mb-4 animate-pulse">schedule</span>
+        <h2 class="font-display text-xl font-bold text-[#163A50] mb-2">Loading...</h2>
+        <p class="text-[#526675]">Please wait while we prepare your booking.</p>
+      </div>
+    }
+
+    <!-- Error State -->
+    @if (state === 'error') {
+      <div class="bg-[#FFFFFF] rounded-2xl border border-[#E8EFF2] p-8 sm:p-12 text-center">
+        <span class="material-symbols-outlined text-[48px] text-[#C62828] block mb-3">error_outline</span>
+        <h2 class="font-display text-xl font-bold text-[#163A50] mb-2">{{ errorMessage }}</h2>
+        <p class="text-[#526675] mb-6 max-w-md mx-auto">
+          @if (errorMessage === 'Doctor information is missing.') {
+            The doctor reference was missing or invalid. Please select a specialist again.
+          }
+        </p>
+        <a
+          routerLink="/doctors"
+          class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#123B56] hover:bg-[#0B2D42] text-[#FFFFFF] text-sm font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+        >
+          <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+          Back to Specialists
+        </a>
+      </div>
+    }
+
+    <!-- Empty State -->
+    @if (state === 'empty' && !errorMessage) {
+      <div class="bg-[#FFFFFF] rounded-2xl border border-[#E8EFF2] p-8 sm:p-12 text-center">
+        <span class="material-symbols-outlined text-[48px] text-[#718391] block mb-3">schedule</span>
+        <h2 class="font-display text-xl font-bold text-[#163A50] mb-2">No available consultation slots.</h2>
+        <p class="text-[#526675] mb-6 max-w-md mx-auto">
+          There are no free consultation slots available for this specialist at the moment.
+        </p>
+        <button
+          type="button"
+          (click)="loadSlots()"
+          class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#FFFFFF] hover:bg-[#F3F8FB] text-[#123B56] text-sm font-semibold border border-[#D9E5EA] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+        >
+          <span class="material-symbols-outlined text-[16px]">refresh</span>
+          Try Again
+        </button>
+      </div>
+    }
+
+    <!-- APPOINTMENT FLOW: Date & Time Selection -->
+    @if (state === 'ready' && doctor) {
+      <div class="space-y-8">
+        <!-- Doctor Context -->
+        <div class="flex items-center gap-4 pb-4 border-b border-[#E8EFF2]">
+          <div class="flex-shrink-0">
+            @if (doctor.picture) {
+              <img [src]="doctor.picture" [alt]="doctorName" class="w-14 h-14 rounded-xl object-cover object-top" />
+            } @else {
+              <div class="w-14 h-14 rounded-xl bg-[#EAF4F9] flex items-center justify-center">
+                <span class="font-display text-xl font-bold text-[#246F68]">{{ getInitials(doctorName) }}</span>
+              </div>
+            }
+          </div>
+          <div>
+            <h2 class="font-display text-xl font-bold text-[#163A50]">{{ doctorName }}</h2>
+            <p class="text-sm font-medium text-[#3978A8]">{{ specialityName }}</p>
+          </div>
+        </div>
+
+        <!-- Timezone selector: always available so the guest can change the
+             zone the slots are displayed in, even after auto-detection. -->
+        <div class="flex items-center gap-3 bg-[#F3F8FB] border border-[#D9E5EA] rounded-xl px-4 py-3">
+          <span class="material-symbols-outlined text-[20px] text-[#3978A8]">language</span>
+          <label for="booking-timezone-select" class="text-sm font-semibold text-[#163A50] whitespace-nowrap">
+            Timezone
+          </label>
+          <select
+            id="booking-timezone-select"
+            name="timezone"
+            (change)="onTimezoneChange($event)"
+            class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-[#D9E5EA] bg-[#FFFFFF] text-[#163A50] text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+          >
+            @for (zone of timezones; track zone) {
+              <option [value]="zone" [selected]="zone === timezone">{{ zone }}</option>
+            }
+          </select>
+        </div>
+
+        @if (slotsError) {
+          <p class="text-sm text-[#C62828]" role="alert">{{ slotsError }}</p>
+        }
+
+        <!-- Date Selector -->
+        <section
+          aria-labelledby="date-heading"
+          [attr.aria-busy]="slotsLoading"
+          [class.opacity-50]="slotsLoading"
+          [class.pointer-events-none]="slotsLoading"
+        >
+          <h3 id="date-heading" class="font-display text-base font-bold text-[#163A50] mb-1">Select a date</h3>
+          <p class="text-sm text-[#526675] mb-4">
+            Openings for the next {{ bookingWindowDays }} days, starting today.
+          </p>
+          @if (dateGroups.length === 0 && !slotsLoading) {
+            <div class="bg-[#F3F8FB] border border-[#D9E5EA] rounded-xl p-6 text-center">
+              <p class="text-[#526675]">No available times in this timezone for the next {{ bookingWindowDays }} days.</p>
+            </div>
+          }
+          <div
+            class="flex gap-3 overflow-x-auto pb-3 date-scroll"
+            role="list"
+            aria-label="Available dates"
+          >
+            @for (group of dateGroups; track group.date) {
+              <div class="flex-none">
+                <button
+                  type="button"
+                  (click)="selectDate(group.date)"
+                  class="flex flex-col items-center justify-center gap-1 w-32 h-44 rounded-xl border border-[#D9E5EA] bg-[#FFFFFF] text-[#163A50] hover:border-[#3978A8] hover:bg-[#F3F8FB] transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+                  [attr.aria-pressed]="isDateSelected(group.date)"
+                  [class.border-2]="isDateSelected(group.date)"
+                  [class.border-[#2F8F83]]="isDateSelected(group.date)"
+                  [class.bg-[#EAF4F9]]="isDateSelected(group.date)"
+                  [class.text-[#123B56]]="isDateSelected(group.date)"
+                >
+                  <span class="text-xs font-medium text-[#718391]">{{ formatDateBadge(group.date).weekday }}</span>
+                  <span class="font-display text-2xl font-bold">{{ formatDateBadge(group.date).day }}</span>
+                  <span class="text-xs text-[#718391]">{{ formatMonthName(group.date) }}</span>
+                </button>
+              </div>
+            }
+          </div>
+        </section>
+
+        <!-- Time Slots -->
+        <section
+          aria-labelledby="time-heading"
+          [attr.aria-busy]="slotsLoading"
+          [class.opacity-50]="slotsLoading"
+          [class.pointer-events-none]="slotsLoading"
+        >
+          <div class="flex items-center justify-between mb-4">
+            <h3 id="time-heading" class="font-display text-base font-bold text-[#163A50]">
+              @if (selectedDate) {
+                Available times — {{ selectedDateLabel }}
+              } @else {
+                Select a date
+              }
+            </h3>
+            @if (selectedSlot) {
+              <div class="text-sm text-[#123B56] font-semibold">
+                Selected appointment: {{ selectedTimeLabel }} ({{ selectedSlot.duration }} min)
+              </div>
+            }
+          </div>
+
+          @if (!selectedDate) {
+            <div class="bg-[#F3F8FB] border border-[#D9E5EA] rounded-xl p-6 text-center">
+              <p class="text-[#526675]">Choose a date to see available times.</p>
+            </div>
+          } @else if (slotsForSelectedDate().length === 0) {
+            <div class="bg-[#F3F8FB] border border-[#D9E5EA] rounded-xl p-6 text-center">
+              <p class="text-[#526675]">No available times for this date.</p>
+            </div>
+          } @else {
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3" role="list" aria-label="Available times">
+              @for (slot of slotsForSelectedDate(); track slot.start_time + slot.date) {
+                <button
+                  type="button"
+                  (click)="selectSlot(slot)"
+                  [class]="slotButtonClasses(slot)"
+                  [attr.aria-pressed]="isSlotSelected(slot)"
+                >
+                  <span class="whitespace-nowrap leading-tight">{{ formatSlotLabel(slot) }}</span>
+                </button>
+              }
+            </div>
+          }
+        </section>
+
+        <!-- Continue -->
+        <div class="pt-4 border-t border-[#E8EFF2]">
+          <button
+            type="button"
+            (click)="goToDetails()"
+            [disabled]="!canContinue"
+            [class]="continueButtonClasses()"
+          >
+            Continue
+            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+          </button>
+        </div>
+      </div>
+    }
+  </main>
+</div>

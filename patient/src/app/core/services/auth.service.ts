@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpBackend, HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, firstValueFrom, from, switchMap, tap, shareReplay, catchError, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { User, LoginRequest, LoginResponse, RegisterRequest, MagicLinkRequest, MagicLinkVerify, TokenAuthRequest, TokenAuthResponse } from '../models/user.model';
@@ -19,25 +19,113 @@ export class AuthService {
   public isAuthenticated$ = this.isAuthenticatedSubject.asObservable();
   public authReady: Promise<void>;
   private translationService = inject(TranslationService);
+  // Bypasses the interceptors on purpose: redeeming a hand-off code must not
+  // carry whatever token an earlier session left in storage.
+  private handoffHttp = new HttpClient(inject(HttpBackend));
+  private handoffAttempt: Promise<'none' | 'ok' | 'failed'>;
+  private handoffResult: 'none' | 'ok' | 'failed' = 'none';
 
   constructor(
     private http: HttpClient,
     private storage: StorageService
   ) {
+    this.handoffAttempt = this.consumeHandoff().then((outcome) => (this.handoffResult = outcome));
     this.authReady = this.checkAuthStatus();
   }
 
-  private async checkAuthStatus(): Promise<void> {
-    const token = await this.storage.get('access_token');
-    if (token) {
-      this.isAuthenticatedSubject.next(true);
-      try {
-        await firstValueFrom(this.getCurrentUser());
-      } catch {
-        this.isAuthenticatedSubject.next(false);
-        await this.storage.remove('access_token');
-        await this.storage.remove('refresh_token');
+  /**
+   * Outcome of the sign-in hand-off in THIS page load (valid once `authReady`
+   * has resolved). Only 'ok' proves the backend just confirmed a code issued to
+   * the signed-in patient by the other front-end; a URL parameter proves nothing.
+   */
+  get handoffOutcome(): 'none' | 'ok' | 'failed' {
+    return this.handoffResult;
+  }
+
+  /**
+   * Sign-in hand-off from another front-end of this instance (WaruWenJo).
+   *
+   * The URL may carry `?handoff=<code>`: an opaque, single-use, short-lived code
+   * issued by the backend to an already authenticated user. It is not a token
+   * and proves nothing by itself; the backend exchanges it for a session of the
+   * user it was issued to. That session REPLACES whatever an earlier visitor
+   * left in this browser's storage, so a stale session can never decide who the
+   * hand-off is for.
+   *
+   * The parameter is removed from the address bar before anything else, so the
+   * code is not kept in history or re-sent on reload.
+   *
+   * - 'none':   no hand-off in the URL, normal start-up.
+   * - 'ok':     the session was replaced and the new user confirmed.
+   * - 'failed': invalid, expired or already used. The app starts signed out for
+   *             this page load and never falls back to the stored session.
+   */
+  private async consumeHandoff(): Promise<'none' | 'ok' | 'failed'> {
+    if (typeof window === 'undefined') {
+      return 'none';
+    }
+    const url = new URL(window.location.href);
+    const code = url.searchParams.get('handoff');
+    if (code === null) {
+      return 'none';
+    }
+    url.searchParams.delete('handoff');
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+
+    if (!code) {
+      return 'failed';
+    }
+    try {
+      const tokens = await firstValueFrom(
+        this.handoffHttp.post<{ access?: string; refresh?: string }>(
+          `${this.apiUrl}/auth/handoff/redeem/`,
+          { code },
+          { withCredentials: true },
+        ),
+      );
+      if (!tokens?.access || !tokens?.refresh) {
+        return 'failed';
       }
+      await this.storage.set('access_token', tokens.access);
+      await this.storage.set('refresh_token', tokens.refresh);
+      // Confirm the identity with the backend before reporting success.
+      await firstValueFrom(this.getCurrentUser());
+      this.isAuthenticatedSubject.next(true);
+      return 'ok';
+    } catch {
+      this.currentUserSubject.next(null);
+      this.isAuthenticatedSubject.next(false);
+      return 'failed';
+    }
+  }
+
+  private async checkAuthStatus(): Promise<void> {
+    // Defer past this constructor. AuthInterceptor injects AuthService, so this
+    // constructor runs while the injector is still building HTTP_INTERCEPTORS;
+    // an HTTP request issued synchronously from here re-enters that token and
+    // every later request then fails with NG0200 (getConfig() hides it behind
+    // catchError, leaving the login screen on "platform temporarily unavailable").
+    await Promise.resolve();
+
+    // A hand-off decides the session on its own. After a failed one, do not
+    // validate the stored session: it belongs to whoever used this browser
+    // before, not to the person this page load was meant for.
+    if ((await this.handoffAttempt) !== 'none') {
+      return;
+    }
+
+    // Always attempt to validate the session via /auth/user/.
+    // The auth interceptor sends HttpOnly cookies (_auth, _refresh) with
+    // every request (withCredentials: true), so Django can authenticate
+    // the user even when no tokens are stored in Ionic Storage.
+    try {
+      await firstValueFrom(this.getCurrentUser());
+      this.isAuthenticatedSubject.next(true);
+      return;
+    } catch {
+      // Session is not valid: clear stale storage and stay unauthenticated.
+      await this.storage.remove('access_token');
+      await this.storage.remove('refresh_token');
     }
   }
 
@@ -57,7 +145,21 @@ export class AuthService {
   }
 
   register(data: RegisterRequest): Observable<any> {
-    return this.http.post(`${this.apiUrl}/auth/registration/`, data);
+    return this.http.post<LoginResponse>(`${this.apiUrl}/auth/registration/`, data)
+      .pipe(
+        switchMap(async (response) => {
+          // A genuinely new account returns tokens; a duplicate email does not,
+          // so an existing account can never be taken over by submitting its
+          // address. Only a token-bearing response establishes a session.
+          if (response?.access && response?.refresh) {
+            await this.storage.set('access_token', response.access);
+            await this.storage.set('refresh_token', response.refresh);
+            this.isAuthenticatedSubject.next(true);
+            await firstValueFrom(this.getCurrentUser());
+          }
+          return response;
+        })
+      );
   }
 
   private configCache$: Observable<any> | null = null;
@@ -88,7 +190,9 @@ export class AuthService {
    * Called via APP_INITIALIZER.
    */
   initConfig(): Promise<any> {
-    return firstValueFrom(this.getConfig());
+    // No component may run (and none can use a stale token) before a hand-off
+    // in the URL has been settled.
+    return this.handoffAttempt.then(() => firstValueFrom(this.getConfig()));
   }
 
   verifyEmail(token: string): Observable<any> {

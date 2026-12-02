@@ -1,0 +1,59 @@
+<header class="mast">
+  <div class="mast-in">
+    <div class="util">
+      <div class="support" role="group" aria-label="Patient support">
+        <span class="sup-label"><span class="ms" aria-hidden="true">headset_mic</span><span>Patient Support</span></span>
+        <a class="sup-item" href="mailto:contact@waruwenjo.com"><span class="ms" aria-hidden="true">mail</span><span>contact&#64;waruwenjo.com</span></a>
+        <a class="sup-item phone" href="tel:+917349251395"><span class="ms" aria-hidden="true">call</span><span>+91 7349251395</span></a>
+      </div>
+      <div class="util-right">
+        <div class="dd">
+          <button class="dd-btn" type="button" aria-label="Language: English"><span class="ms" aria-hidden="true">language</span><span>English</span><span class="ms" aria-hidden="true">expand_more</span></button>
+          <div class="dd-menu"><div class="dd-card"><a class="on" href="#" (click)="noop($event)">English</a><a href="#" (click)="noop($event)">Français</a><a href="#" (click)="noop($event)">Español</a></div></div>
+        </div>
+        <span class="sep" aria-hidden="true"></span>
+        <div class="dd">
+          <button class="dd-btn" type="button" aria-label="Country: India"><span class="ms" aria-hidden="true">location_on</span><span>India</span><span class="ms" aria-hidden="true">expand_more</span></button>
+          <div class="dd-menu"><div class="dd-card" style="min-width: 12rem"><a class="on" href="#" (click)="noop($event)">India</a><a href="#" (click)="noop($event)">Global / International</a><a href="#" (click)="noop($event)">United Kingdom &amp; Europe</a><a href="#" (click)="noop($event)">North America</a></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="main-row">
+      <a class="logo" routerLink="/" aria-label="WaruWenJo Clinical Consultations, home">
+        <picture><source type="image/avif" srcset="images/brand/waruwenjo-mark.avif"><img src="images/brand/waruwenjo-mark.png" width="240" height="234" alt=""></picture>
+        <span><b>WaruWenJo</b><small>Clinical Consultations</small></span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        @for (item of navItems; track item.link) {
+          <a [routerLink]="item.link" [attr.aria-current]="isActive(item) ? 'page' : null">{{ item.label }}</a>
+        }
+      </nav>
+      <div class="actions">
+        <div class="dd">
+          <button class="login" type="button"><span class="ms" aria-hidden="true">person</span><span>Login / Sign Up</span><span class="ms" aria-hidden="true" style="font-size: 16px">expand_more</span></button>
+          <div class="dd-menu" style="width: 14rem; padding-top: .5rem">
+            <div class="dd-card" style="border-radius: .75rem; padding: .4rem 0">
+              <div class="dd-h">Account Access</div>
+              <a class="dd-row" href="#" (click)="navigateToPatientLogin($event)"><span class="ms" aria-hidden="true">login</span>Sign In</a>
+              <a class="dd-row" href="#" (click)="navigateToPatientRegister($event)"><span class="ms" aria-hidden="true">person_add</span>Create Account</a>
+              <a class="dd-guest" routerLink="/doctors"><span class="g1"><span class="ms" aria-hidden="true">person_outline</span>Book as Guest</span><span class="g2">Book a consultation without signing in</span></a>
+            </div>
+          </div>
+        </div>
+        <a class="mast-cta" routerLink="/doctors"><span>Request a Second Opinion</span><span class="ms" aria-hidden="true">arrow_forward</span></a>
+      </div>
+      <button class="menu-btn" type="button" aria-controls="mobileNav" [attr.aria-expanded]="menuOpen()" aria-label="Toggle navigation" (click)="toggleMenu()"><span class="ms" aria-hidden="true" style="font-size: 22px">{{ menuOpen() ? 'close' : 'menu' }}</span><span>{{ menuOpen() ? 'Close' : 'Menu' }}</span></button>
+    </div>
+    <nav class="mobile" id="mobileNav" aria-label="Primary mobile" [hidden]="!menuOpen()">
+      @for (item of navItems; track item.link) {
+        <a [routerLink]="item.link" [attr.aria-current]="isActive(item) ? 'page' : null" (click)="closeMenu()"><span>{{ item.label }}</span><span class="ms" aria-hidden="true">chevron_right</span></a>
+      }
+      <a class="m-cta" routerLink="/doctors" (click)="closeMenu()"><span>Request a Second Opinion</span></a>
+      <div class="m-acc">
+        <a href="#" (click)="navigateToPatientLogin($event)"><span class="ms" aria-hidden="true">login</span>Sign In</a>
+        <a href="#" (click)="navigateToPatientRegister($event)"><span class="ms" aria-hidden="true">person_add</span>Sign Up</a>
+        <a routerLink="/doctors" (click)="closeMenu()"><span class="ms" aria-hidden="true">person_outline</span>Book as Guest</a>
+      </div>
+    </nav>
+  </div>
+</header>

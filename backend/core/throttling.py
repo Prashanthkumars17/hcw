@@ -19,7 +19,7 @@ from functools import wraps
 
 from django.core.cache import cache
 from django.http import HttpResponse
-from rest_framework.throttling import SimpleRateThrottle
+from rest_framework.throttling import ScopedRateThrottle, SimpleRateThrottle
 
 
 def get_client_ip(request):
@@ -54,6 +54,10 @@ class AnonymousTokenRateThrottle(IPRateThrottle):
 
 class OpenIDRateThrottle(IPRateThrottle):
     scope = "openid"
+
+
+class AuthHandoffRateThrottle(IPRateThrottle):
+    scope = "auth_handoff"
 
 
 class VerificationCodeIPRateThrottle(IPRateThrottle):
@@ -128,3 +132,49 @@ def ratelimit(rate, methods=None, scope=None):
         return wrapper
 
     return decorator
+
+
+class GuestBookingThrottle(ScopedRateThrottle):
+    """Rate-limits guest booking, but never an idempotent replay.
+
+    DRF runs throttles before the handler, so a retry that arrives once the
+    budget is spent is refused with a 429 before the endpoint can answer it with
+    the booking its token already produced. That turns a booking the patient
+    never saw a response for into a hard failure.
+
+    A replay is recognised here by the same idempotency token the handler uses,
+    so it is let through to be answered by the handler rather than pre-empted.
+    A genuinely new booking, carrying a token the backend has never seen,
+    still consumes the limit and is still refused once it is spent.
+
+    Letting a replay past the throttle grants nothing on its own: the handler
+    can only return the booking that token already created, and the token is
+    128-bit random, so an anonymous caller cannot manufacture a replay.
+    """
+
+    scope = "guest_booking"
+
+    def allow_request(self, request, view):
+        if super().allow_request(request, view):
+            return True
+
+        token = self._booking_token(request)
+        if not token:
+            return False
+
+        # Imported here rather than at module level: this module is imported
+        # during app loading, before consultations.models is ready.
+        from consultations.models import SlotReservation
+
+        return SlotReservation.objects.filter(token=token).exists()
+
+    @staticmethod
+    def _booking_token(request):
+        """The idempotency token from the body, or None when it is not usable."""
+        try:
+            token = request.data.get("booking_token")
+        except Exception:
+            # A body that does not even parse is not a replay.
+            return None
+
+        return token if isinstance(token, str) and token.strip() else None

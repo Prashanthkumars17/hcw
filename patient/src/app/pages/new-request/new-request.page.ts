@@ -15,7 +15,7 @@ import {
   ViewWillEnter
 } from '@ionic/angular/standalone';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Subject, takeUntil, forkJoin } from 'rxjs';
+import { Subject, takeUntil, forkJoin, tap, throwError, catchError, firstValueFrom } from 'rxjs';
 import { TranslationService } from '../../core/services/translation.service';
 import { SpecialityService } from '../../core/services/speciality.service';
 import { DoctorService } from '../../core/services/doctor.service';
@@ -24,6 +24,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { PractitionerSearchService } from '../../core/services/practitioner-search.service';
 import { Speciality, Doctor } from '../../core/models/doctor.model';
 import { Reason, Slot, CustomField } from '../../core/models/consultation.model';
+import { convertWallClock } from '../../core/utils/slot-time';
 import { BookingIntent, SearchItem, SearchQuery } from '../../core/models/search.model';
 import { AppHeaderComponent } from '../../shared/app-header/app-header.component';
 import { AppFooterComponent } from '../../shared/app-footer/app-footer.component';
@@ -32,6 +33,8 @@ import { SearchMapComponent } from '../../shared/components/search-map/search-ma
 import { SearchResultCardComponent } from '../../shared/components/search-result-card/search-result-card.component';
 
 const BOOKING_DRAFT_KEY = 'hcw_booking_draft';
+// One-shot mark that a hand-over from WaruWenJo already submitted this exact booking in this tab.
+const AUTO_SUBMIT_KEY_PREFIX = 'hcw_auto_submit:';
 
 interface BookingDraft {
   speciality: Speciality | null;
@@ -150,6 +153,11 @@ export class NewRequestPage implements OnInit, OnDestroy, ViewWillEnter {
     return prev >= today;
   });
 
+  // Booking handed over by WaruWenJo, to be submitted without the review step.
+  // Set only when this page load redeemed a backend-confirmed hand-off code.
+  private autoSubmit = false;
+  private autoSubmitKey: string | null = null;
+
   constructor(
     private navCtrl: NavController,
     private toastCtrl: ToastController,
@@ -173,9 +181,17 @@ export class NewRequestPage implements OnInit, OnDestroy, ViewWillEnter {
     const params = this.route.snapshot.queryParamMap;
     const doctorId = Number(this.readParam(params, 'doctor_id'));
     const specialityId = Number(this.readParam(params, 'speciality_id'));
+    const reasonId = Number(this.readParam(params, 'reason_id')) || null;
 
     if (doctorId && specialityId) {
-      this.startBooking(doctorId, specialityId, this.slotFromParams(params, doctorId));
+      // A link from another front-end (WaruWenJo) says which zone its slot is
+      // expressed in and where the booking came from; it needs the confirmed
+      // identity first. A direct HCW entry carries neither and starts as before.
+      if (this.readParam(params, 'source') || this.readParam(params, 'slot_tz')) {
+        void this.startFromExternalLink(params, doctorId, specialityId, reasonId);
+      } else {
+        this.startBooking(doctorId, specialityId, this.slotFromParams(params, doctorId), reasonId);
+      }
       return;
     }
 
@@ -192,6 +208,133 @@ export class NewRequestPage implements OnInit, OnDestroy, ViewWillEnter {
   private readParam(params: import('@angular/router').ParamMap, name: string): string {
     const value = params.get(name) ?? '';
     return value === 'undefined' || value === 'null' ? '' : value;
+  }
+
+  /**
+   * Entry from WaruWenJo.
+   *
+   * 1. Wait for the identity (and the hand-off, if any) to settle.
+   * 2. Re-express the slot in the patient's profile zone, the zone the booking
+   *    API reads `expected_at` in, keeping the same instant. A zone that cannot
+   *    be applied drops the slot, so the patient picks one rather than HCW
+   *    guessing.
+   * 3. Skip the review step only when this page load redeemed a hand-off code AND
+   *    the link says `source=waruwenjo`. Neither alone is enough, and neither is
+   *    proof of who the patient is: the backend identity decides that.
+   */
+  private async startFromExternalLink(
+    params: import('@angular/router').ParamMap,
+    doctorId: number,
+    specialityId: number,
+    reasonId: number | null,
+  ): Promise<void> {
+    await this.authService.authReady;
+
+    let slot = this.slotFromParams(params, doctorId);
+    const slotTimeZone = this.readParam(params, 'slot_tz');
+    if (slot && slotTimeZone) {
+      slot = this.reexpressSlot(slot, slotTimeZone, this.authService.currentUserValue?.timezone || null);
+    }
+
+    this.autoSubmit =
+      !!slot &&
+      this.readParam(params, 'source') === 'waruwenjo' &&
+      this.authService.handoffOutcome === 'ok' &&
+      this.authService.isAuthenticatedValue;
+
+    // The marker must not outlive this load: a reload or Back would otherwise
+    // ask to submit again.
+    this.dropLinkMarker('source');
+
+    this.startBooking(doctorId, specialityId, slot, reasonId);
+  }
+
+  private dropLinkMarker(name: string): void {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has(name)) {
+      url.searchParams.delete(name);
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    }
+  }
+
+  private reexpressSlot(slot: Slot, fromTimeZone: string, toTimeZone: string | null): Slot | null {
+    if (!toTimeZone) {
+      return null;
+    }
+    const start = convertWallClock(slot.date, slot.start_time, fromTimeZone, toTimeZone);
+    if (!start) {
+      return null;
+    }
+    return { ...slot, date: start.date, start_time: start.time, end_time: this.computeEndTime(start.time, slot.duration) };
+  }
+
+  /**
+   * Submit a hand-over booking without the review screen, but only after the
+   * server confirms the slot is still offered to this patient for this reason.
+   * Anything short of a clean confirmation falls back to the screens the patient
+   * would otherwise see; nothing is created on a doubt.
+   */
+  private async verifyAndAutoSubmit(reason: Reason, slot: Slot): Promise<void> {
+    const doctor = this.selectedDoctor();
+    const doctorId: number | null = doctor ? ((doctor as any).pk ?? doctor.id ?? null) : null;
+    const user = this.authService.currentUserValue as any;
+    const key = `${AUTO_SUBMIT_KEY_PREFIX}${user?.pk ?? user?.id}:${doctorId}:${reason.id}:${slot.date}T${slot.start_time}`;
+
+    // Fields the link cannot carry are collected on the review screen.
+    if (doctorId === null || (reason.custom_fields?.length ?? 0) > 0) {
+      this.proceedToRecapOrAuth();
+      return;
+    }
+    // This exact booking was already submitted from this tab: let the patient look.
+    if (this.readMark(key)) {
+      this.proceedToRecapOrAuth();
+      return;
+    }
+
+    this.isLoading.set(true);
+    let live: Slot | undefined;
+    try {
+      const offered = await firstValueFrom(
+        this.doctorService.getAvailableSlots(reason.id, { from_date: slot.date, user_id: doctorId }),
+      );
+      live = offered.find(
+        (s) => s.user_id === doctorId && s.date === slot.date && s.start_time === slot.start_time && s.duration === reason.duration,
+      );
+    } catch {
+      this.isLoading.set(false);
+      this.showToast(this.t.instant('newRequest.failedSlots'), 'danger');
+      this.proceedToRecapOrAuth();
+      return;
+    }
+    this.isLoading.set(false);
+
+    if (!live) {
+      this.showToast(this.t.instant('newRequest.slotNoLongerAvailable'), 'warning');
+      this.selectedSlot.set(null);
+      this.loadAvailableSlots(reason.id);
+      this.currentStep.set(4);
+      return;
+    }
+
+    // The server's own slot, in the zone it will read `expected_at` in.
+    this.selectedSlot.set(live);
+    this.autoSubmitKey = key;
+    this.writeMark(key);
+    await this.submitRequest();
+  }
+
+  private readMark(key: string): boolean {
+    try { return sessionStorage.getItem(key) !== null; } catch { return false; }
+  }
+
+  private writeMark(key: string): void {
+    try { sessionStorage.setItem(key, String(Date.now())); } catch { /* best effort */ }
+  }
+
+  private clearMark(): void {
+    if (!this.autoSubmitKey) return;
+    try { sessionStorage.removeItem(this.autoSubmitKey); } catch { /* best effort */ }
+    this.autoSubmitKey = null;
   }
 
   ionViewWillEnter(): void {
@@ -228,7 +371,7 @@ export class NewRequestPage implements OnInit, OnDestroy, ViewWillEnter {
    * the flow resumes at the reason step; a slot picked upfront is replayed once
    * the reason confirms it lasts as long.
    */
-  private startBooking(doctorId: number, specialityId: number, slot: Slot | null): void {
+  private startBooking(doctorId: number, specialityId: number, slot: Slot | null, reasonId: number | null): void {
     this.isLoading.set(true);
 
     forkJoin({
@@ -247,9 +390,8 @@ export class NewRequestPage implements OnInit, OnDestroy, ViewWillEnter {
         this.selectedDoctor.set(doctor);
         this.pendingSlot = slot;
 
-        this.loadReasons(specialityId);
+        this.loadReasons(specialityId, reasonId);
         this.currentStep.set(2);
-        this.isLoading.set(false);
       },
       error: () => {
         this.showToast(this.t.instant('newRequest.failedSpecialties'), 'danger');
@@ -312,10 +454,10 @@ export class NewRequestPage implements OnInit, OnDestroy, ViewWillEnter {
       return;
     }
 
-    this.startBooking(doctor.pk, specialityId, intent.slot);
+    this.startBooking(doctor.pk, specialityId, intent.slot, null);
   }
 
-  loadReasons(specialityId: number): void {
+  loadReasons(specialityId: number, reasonId: number | null): void {
     this.isLoading.set(true);
     this.specialityService.getReasonsBySpeciality(specialityId)
       .pipe(takeUntil(this.destroy$))
@@ -323,6 +465,13 @@ export class NewRequestPage implements OnInit, OnDestroy, ViewWillEnter {
         next: (reasons) => {
           this.reasons.set(reasons);
           this.isLoading.set(false);
+          // Pre-select reason if provided via redirect
+          if (reasonId !== null) {
+            const reason = reasons.find((r: Reason) => r.id === reasonId);
+            if (reason) {
+              this.selectReason(reason);
+            }
+          }
         },
         error: () => {
           this.showToast(this.t.instant('newRequest.failedReasons'), 'danger');
@@ -342,10 +491,16 @@ export class NewRequestPage implements OnInit, OnDestroy, ViewWillEnter {
     if (pending && !reason.skip_doctor_selection && pending.duration === reason.duration) {
       this.selectedSlot.set(pending);
       this.pendingSlot = null;
+      if (this.autoSubmit) {
+        this.autoSubmit = false;
+        void this.verifyAndAutoSubmit(reason, pending);
+        return;
+      }
       this.proceedToRecapOrAuth();
       return;
     }
     this.pendingSlot = null;
+    this.autoSubmit = false;
 
     if (reason.assignment_method !== 'appointment') {
       this.selectedSlot.set(null);
@@ -620,7 +775,13 @@ export class NewRequestPage implements OnInit, OnDestroy, ViewWillEnter {
       const tomorrow = new Date();
       tomorrow.setDate(tomorrow.getDate() + 1);
       tomorrow.setHours(9, 0, 0, 0);
-      expectedAt = tomorrow.toISOString();
+      // Naive local datetime: the backend reads this wall-clock in the user's
+      // own timezone. Sending an aware UTC value (toISOString) would instead be
+      // reinterpreted by the backend and shift the instant.
+      const pad = (n: number): string => String(n).padStart(2, '0');
+      expectedAt =
+        `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}` +
+        `T${pad(tomorrow.getHours())}:${pad(tomorrow.getMinutes())}:${pad(tomorrow.getSeconds())}`;
     }
 
     const requestData: ConsultationRequestData = {
@@ -653,6 +814,8 @@ export class NewRequestPage implements OnInit, OnDestroy, ViewWillEnter {
           });
         },
         error: () => {
+          // A failed attempt must be retryable, so it no longer counts as submitted.
+          this.clearMark();
           this.showToast(this.t.instant('newRequest.submitFailed'), 'danger');
           this.isSubmitting.set(false);
         }

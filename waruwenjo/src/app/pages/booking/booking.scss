@@ -1,0 +1,17 @@
+.date-scroll {
+  -ms-overflow-style: auto;
+  scrollbar-width: thin;
+}
+
+.date-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.date-scroll::-webkit-scrollbar-thumb {
+  background-color: theme("colors.slate.300");
+  border-radius: 9999px;
+}
+
+.date-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}

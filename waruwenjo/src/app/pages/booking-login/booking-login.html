@@ -1,0 +1,215 @@
+<div class="min-h-screen bg-[#FAF9F6]">
+  <!-- Page Header -->
+  <header class="bg-[#FFFFFF] border-b border-[#E8EFF2]">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+      <div class="flex items-center gap-4">
+        <button
+          type="button"
+          (click)="goBackToPayment()"
+          class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#F3F8FB] text-[#123B56] border border-[#D9E5EA] hover:bg-[#EAF4F9] hover:border-[#3978A8] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+          aria-label="Back"
+        >
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        </button>
+        <div>
+          <p class="text-xs font-bold text-[#3978A8] tracking-widest uppercase mb-1">Book a Consultation</p>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#123B56] tracking-tight leading-[1.15]">
+            Sign In
+          </h1>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+    <div class="max-w-md mx-auto">
+      <!-- Booking preserved notice -->
+      <div class="mb-6 flex items-start gap-3 rounded-xl border border-[#D9E5EA] bg-[#EAF4F9] p-4">
+        <span class="material-symbols-outlined text-[20px] text-[#3978A8] flex-shrink-0 mt-0.5">event_available</span>
+        <p class="text-sm text-[#163A50]">
+          Your selected appointment and details are saved. Sign in and we'll take you straight back to your booking.
+        </p>
+      </div>
+
+      <div class="bg-[#FFFFFF] rounded-2xl border border-[#E8EFF2] p-6 sm:p-8">
+        <!-- Method switch, offered only when the backend allows both -->
+        @if (configLoaded) {
+          <div class="mb-6 grid grid-cols-2 gap-2 rounded-xl bg-[#F3F8FB] p-1" role="tablist" aria-label="Sign-in method">
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="isPasswordMode"
+              (click)="switchMode('password')"
+              class="px-3 py-2 rounded-lg text-sm font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+              [class.bg-[#FFFFFF]]="isPasswordMode"
+              [class.text-[#123B56]]="isPasswordMode"
+              [class.shadow-sm]="isPasswordMode"
+              [class.text-[#526675]]="!isPasswordMode"
+            >
+              Password
+            </button>
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="!isPasswordMode"
+              (click)="switchMode('code')"
+              class="px-3 py-2 rounded-lg text-sm font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+              [class.bg-[#FFFFFF]]="!isPasswordMode"
+              [class.text-[#123B56]]="!isPasswordMode"
+              [class.shadow-sm]="!isPasswordMode"
+              [class.text-[#526675]]="isPasswordMode"
+            >
+              Email Code
+            </button>
+          </div>
+        }
+
+        <!-- Feedback -->
+        @if (notice) {
+          <div class="mb-5 flex items-start gap-3 rounded-xl border border-[#B7DDD5] bg-[#F0FAF7] p-4" role="status">
+            <span class="material-symbols-outlined text-[20px] text-[#246F68] flex-shrink-0 mt-0.5">mark_email_read</span>
+            <p class="text-sm text-[#163A50]">{{ notice }}</p>
+          </div>
+        }
+
+        @if (errorMessage) {
+          <div class="mb-5 flex items-start gap-3 rounded-xl border border-[#F0C9C9] bg-[#FDF3F3] p-4" role="alert">
+            <span class="material-symbols-outlined text-[20px] text-[#C62828] flex-shrink-0 mt-0.5">error_outline</span>
+            <p class="text-sm text-[#C62828]">{{ errorMessage }}</p>
+          </div>
+        }
+
+        <!-- Password sign-in -->
+        @if (isPasswordMode) {
+          <form (ngSubmit)="submitPassword()" #passwordForm="ngForm" class="space-y-5">
+            <div>
+              <label for="login-email" class="block text-sm font-medium text-[#163A50] mb-1.5">Email Address <span class="text-[#C62828]">*</span></label>
+              <input
+                type="email"
+                id="login-email"
+                name="email"
+                [(ngModel)]="email"
+                required
+                email
+                autocomplete="email"
+                placeholder="you@example.com"
+                class="w-full px-4 py-3 rounded-xl border border-[#D9E5EA] bg-[#FFFFFF] text-[#163A50] placeholder-[#9AA8B2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+              />
+            </div>
+
+            <div>
+              <label for="login-password" class="block text-sm font-medium text-[#163A50] mb-1.5">Password <span class="text-[#C62828]">*</span></label>
+              <input
+                type="password"
+                id="login-password"
+                name="password"
+                [(ngModel)]="password"
+                required
+                autocomplete="current-password"
+                placeholder="Your password"
+                class="w-full px-4 py-3 rounded-xl border border-[#D9E5EA] bg-[#FFFFFF] text-[#163A50] placeholder-[#9AA8B2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+              />
+            </div>
+
+            <button
+              type="submit"
+              [disabled]="!canSubmitPassword"
+              class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-display font-bold text-base transition-colors bg-[#123B56] hover:bg-[#0B2D42] text-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              @if (isSubmitting) {
+                <span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>
+                Signing in…
+              } @else {
+                Sign In
+                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+              }
+            </button>
+          </form>
+        }
+
+        <!-- Email-code sign-in -->
+        @if (!isPasswordMode) {
+          <form (ngSubmit)="codeSent ? submitVerificationCode() : requestVerificationCode()" #codeForm="ngForm" class="space-y-5">
+            <div>
+              <label for="code-email" class="block text-sm font-medium text-[#163A50] mb-1.5">Email Address <span class="text-[#C62828]">*</span></label>
+              <input
+                type="email"
+                id="code-email"
+                name="email"
+                [(ngModel)]="email"
+                required
+                email
+                autocomplete="email"
+                [readonly]="codeSent"
+                placeholder="you@example.com"
+                class="w-full px-4 py-3 rounded-xl border border-[#D9E5EA] bg-[#FFFFFF] text-[#163A50] placeholder-[#9AA8B2] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2 disabled:bg-[#F3F8FB] disabled:text-[#718391]"
+              />
+              <p class="mt-1.5 text-sm text-[#718391]">
+                We'll send a one-time code to this address.
+              </p>
+            </div>
+
+            @if (codeSent) {
+              <div>
+                <label for="verification-code" class="block text-sm font-medium text-[#163A50] mb-1.5">Verification Code <span class="text-[#C62828]">*</span></label>
+                <input
+                  type="text"
+                  id="verification-code"
+                  name="verificationCode"
+                  [(ngModel)]="verificationCode"
+                  required
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  maxlength="10"
+                  placeholder="Enter the code"
+                  class="w-full px-4 py-3 rounded-xl border border-[#D9E5EA] bg-[#FFFFFF] text-[#163A50] placeholder-[#9AA8B2] tracking-[0.2em] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2"
+                />
+              </div>
+            }
+
+            <button
+              type="submit"
+              [disabled]="codeSent ? !canSubmitCode : !canRequestCode"
+              class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-display font-bold text-base transition-colors bg-[#123B56] hover:bg-[#0B2D42] text-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              @if (isSubmitting) {
+                <span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>
+                {{ codeSent ? 'Signing in…' : 'Sending code…' }}
+              } @else {
+                {{ codeSent ? 'Sign In' : 'Send Me a Code' }}
+                <span class="material-symbols-outlined text-[18px]">{{ codeSent ? 'arrow_forward' : 'send' }}</span>
+              }
+            </button>
+
+            @if (codeSent) {
+              <button
+                type="button"
+                (click)="resetVerificationCode()"
+                class="w-full text-sm font-medium text-[#3978A8] hover:text-[#123B56] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2 rounded-lg"
+              >
+                Use a different email or request a new code
+              </button>
+            }
+          </form>
+        }
+
+        <!-- Switch to registration -->
+        <p class="mt-6 text-center text-sm text-[#526675]">
+          New to WaruWenJo?
+          <button
+            type="button"
+            (click)="goToRegister()"
+            class="font-bold text-[#3978A8] hover:text-[#123B56] transition-colors focus:outline-none focus:ring-2 focus:ring-[#2F8F83] focus:ring-offset-2 rounded-lg"
+          >
+            Create an account
+          </button>
+        </p>
+      </div>
+
+      <!-- Why an account is needed -->
+      <p class="mt-6 text-center text-xs text-[#718391]">
+        An account is required to book a second-opinion consultation. Your details stay on this device.
+      </p>
+    </div>
+  </main>
+</div>

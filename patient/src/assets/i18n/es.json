@@ -4,7 +4,7 @@
     "knownSubtitle": "Instancias usadas recientemente",
     "emptyHint": "Ninguna instancia configurada. Añada una a continuación.",
     "addTitle": "Añadir una instancia",
-    "hostPlaceholder": "ejemplo.consult.hcw-at-home.com",
+    "hostPlaceholder": "ejemplo.consult.waruwenjo.com",
     "addButton": "Añadir y conectar",
     "confirmRemoveTitle": "¿Eliminar la instancia?",
     "confirmRemoveMessage": "¿Eliminar {{host}} de sus instancias guardadas?",
@@ -23,7 +23,7 @@
       "expired": "La firma de esta instancia ha caducado.",
       "invalid-signature": "La firma de esta instancia no es válida.",
       "identity-probe-failed": "No se puede contactar con esta instancia para verificar su identidad.",
-      "not-hcw-backend": "Este servidor no parece ser una instancia de HCW."
+      "not-hcw-backend": "Este servidor no parece ser una instancia de WaruWenJo."
     }
   },
   "profile": {
