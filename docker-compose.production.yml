@@ -17,6 +17,7 @@ x-backend-env: &backend-env
   DJANGOSECRET_KEY: "${DJANGOSECRET_KEY:?DJANGOSECRET_KEY}"
   REDIS_HOST: "redis"
   REDIS_PORT: "6379"
+  REDIS_PASSWORD: "${REDIS_PASSWORD:-}"
   DATABASE_HOST: "db"
   DATABASE_PORT: "5432"
   DATABASE_NAME: "${POSTGRES_DB:-hcw}"
@@ -138,7 +139,7 @@ services:
       db:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/api/config/ || exit 1"]
+      test: [ "CMD-SHELL", "curl -fsS http://localhost:8000/api/config/ || exit 1" ]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -177,7 +178,7 @@ services:
       db:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/api/config/ || exit 1"]
+      test: [ "CMD-SHELL", "curl -fsS http://localhost:8000/api/config/ || exit 1" ]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -195,7 +196,7 @@ services:
       db:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/api/config/ || exit 1"]
+      test: [ "CMD-SHELL", "curl -fsS http://localhost:8000/api/config/ || exit 1" ]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -208,8 +209,10 @@ services:
     environment:
       BACKEND_URL: "http://api:8000"
     networks:
-      - default
-      - coolify
+      default:
+      coolify:
+        aliases:
+          - hcw-api
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.hcw-patient.rule=Host(`user.waruwenjo.com`)"
@@ -251,7 +254,7 @@ services:
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD}"
     restart: always
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -262,7 +265,7 @@ services:
     volumes:
       - ./data/redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: [ "CMD", "redis-cli", "ping" ]
       interval: 5s
       timeout: 3s
       retries: 5
