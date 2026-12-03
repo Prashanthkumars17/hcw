@@ -263,7 +263,7 @@ secrets, never committed:
 | `EMAIL_X_URL` | no | Text and links used in e-mails (defaults match backend/core/settings.py). Defaults to `https://x.com/waruwenjo`. |
 | `EMAIL_INSTAGRAM_URL` | no | Text and links used in e-mails (defaults match backend/core/settings.py). Defaults to `https://www.instagram.com/waruwenjo`. |
 | `EMAIL_LINKEDIN_URL` | no | Text and links used in e-mails (defaults match backend/core/settings.py). Defaults to `https://www.linkedin.com/company/waruwenjo`. |
-
+| `REDIS_PASSWORD` | yes | Redis account password for redis setup. |
 The `migrate` and `provision` services run on every deployment. `migrate` is
 the existing deployment-time migration mechanism; `bootstrap_tenant` is
 idempotent by design (`backend/tenants/management/commands/bootstrap_tenant.py`).
