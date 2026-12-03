@@ -126,7 +126,9 @@ services:
     environment: *backend-runtime-env
     networks:
       - default
-      - coolify
+      coolify:
+        aliases:
+          - hcw-api
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.hcw-api.rule=Host(`api.waruwenjo.com`)"
@@ -153,7 +155,9 @@ services:
       BACKEND_URL: "http://api:8000"
     networks:
       - default
-      - coolify
+      coolify:
+        aliases:
+          - hcw-api
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.hcw-admin.rule=Host(`adminconsult.waruwenjo.com`)"
@@ -177,12 +181,6 @@ services:
         condition: service_healthy
       db:
         condition: service_healthy
-    healthcheck:
-      test: [ "CMD-SHELL", "curl -fsS http://localhost:8000/api/config/ || exit 1" ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 30s
 
   scheduler:
     image: *backend-image
@@ -195,12 +193,6 @@ services:
         condition: service_healthy
       db:
         condition: service_healthy
-    healthcheck:
-      test: [ "CMD-SHELL", "curl -fsS http://localhost:8000/api/config/ || exit 1" ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 30s
 
   patient:
     image: "ghcr.io/${GHCR_OWNER:-prashanthkumars17}/hcw6-patient:${APP_TAG:-production}"
@@ -232,7 +224,9 @@ services:
       BACKEND_URL: "http://api:8000"
     networks:
       - default
-      - coolify
+      coolify:
+        aliases:
+          - hcw-api
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.hcw-practitioner.rule=Host(`doctor.waruwenjo.com`)"
