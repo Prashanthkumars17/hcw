@@ -125,7 +125,7 @@ services:
     pull_policy: always
     environment: *backend-runtime-env
     networks:
-      - default
+      default: {}
       coolify:
         aliases:
           - hcw-api
@@ -154,7 +154,7 @@ services:
     environment:
       BACKEND_URL: "http://api:8000"
     networks:
-      - default
+      default: {}
       coolify:
         aliases:
           - hcw-api
@@ -223,7 +223,7 @@ services:
     environment:
       BACKEND_URL: "http://api:8000"
     networks:
-      - default
+      default: {}
       coolify:
         aliases:
           - hcw-api
