@@ -131,6 +131,7 @@ services:
           - hcw-api
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=coolify"
       - "traefik.http.routers.hcw-api.rule=Host(`api.waruwenjo.com`)"
       - "traefik.http.routers.hcw-api.entrypoints=https"
       - "traefik.http.routers.hcw-api.tls.certresolver=letsencrypt"
@@ -160,6 +161,7 @@ services:
           - hcw-api
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=coolify"
       - "traefik.http.routers.hcw-admin.rule=Host(`adminconsult.waruwenjo.com`)"
       - "traefik.http.routers.hcw-admin.entrypoints=https"
       - "traefik.http.routers.hcw-admin.tls.certresolver=letsencrypt"
@@ -207,6 +209,7 @@ services:
           - hcw-api
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=coolify"
       - "traefik.http.routers.hcw-patient.rule=Host(`user.waruwenjo.com`)"
       - "traefik.http.routers.hcw-patient.entrypoints=https"
       - "traefik.http.routers.hcw-patient.tls.certresolver=letsencrypt"
@@ -229,6 +232,7 @@ services:
           - hcw-api
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=coolify"
       - "traefik.http.routers.hcw-practitioner.rule=Host(`doctor.waruwenjo.com`)"
       - "traefik.http.routers.hcw-practitioner.entrypoints=https"
       - "traefik.http.routers.hcw-practitioner.tls.certresolver=letsencrypt"
