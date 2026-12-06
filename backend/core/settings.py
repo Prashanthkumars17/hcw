@@ -486,10 +486,14 @@ LOCATION_FIELD = {
     "provider.openstreetmap.max_zoom": 18,
 }
 
+from urllib.parse import quote as _url_quote
+
 REDIS_HOST = os.getenv("REDIS_HOST") or "127.0.0.1"
 REDIS_PORT = os.getenv("REDIS_PORT") or "6379"
+REDIS_PASSWORD = os.getenv("REDIS_PASSWORD") or ""
+_REDIS_AUTH = f":{_url_quote(REDIS_PASSWORD, safe='')}@" if REDIS_PASSWORD else ""
 
-CELERY_BROKER_URL = f"redis://{REDIS_HOST}:{REDIS_PORT}/0"
+CELERY_BROKER_URL = f"redis://{_REDIS_AUTH}{REDIS_HOST}:{REDIS_PORT}/0"
 CELERY_RESULT_BACKEND = "django-db"
 CELERY_CACHE_BACKEND = "django-cache"
 
@@ -511,7 +515,7 @@ CACHES = {
         "BACKEND": "django.core.cache.backends.redis.RedisCache"
         if not DEBUG
         else "django.core.cache.backends.locmem.LocMemCache",
-        "LOCATION": f"redis://{REDIS_HOST}:{REDIS_PORT}",
+        "LOCATION": f"redis://{_REDIS_AUTH}{REDIS_HOST}:{REDIS_PORT}",
         "KEY_FUNCTION": "django_tenants.cache.make_key",
         "REVERSE_KEY_FUNCTION": "django_tenants.cache.reverse_key",
     }
@@ -566,7 +570,11 @@ CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [(REDIS_HOST, REDIS_PORT)],
+            "hosts": (
+                [f"redis://{_REDIS_AUTH}{REDIS_HOST}:{REDIS_PORT}"]
+                if REDIS_PASSWORD
+                else [(REDIS_HOST, REDIS_PORT)]
+            ),
         },
     },
 }
