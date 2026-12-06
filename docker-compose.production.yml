@@ -15,7 +15,7 @@
 
 x-backend-env: &backend-env
   DJANGOSECRET_KEY: "${DJANGOSECRET_KEY:?DJANGOSECRET_KEY}"
-  REDIS_HOST: "redis"
+  REDIS_HOST: "hcw-redis"
   REDIS_PORT: "6379"
   REDIS_PASSWORD: "${REDIS_PASSWORD:-}"
   DATABASE_HOST: "db"
@@ -272,6 +272,10 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+    networks:
+      default:
+        aliases:
+          - hcw-redis
 
 networks:
   default:
