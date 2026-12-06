@@ -23,6 +23,7 @@ services:
       - coolify
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=coolify"
       - "traefik.http.routers.wwj-wrapper.rule=Host(`consult.waruwenjo.com`)"
       - "traefik.http.routers.wwj-wrapper.entrypoints=https"
       - "traefik.http.routers.wwj-wrapper.tls.certresolver=letsencrypt"

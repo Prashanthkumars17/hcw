@@ -32,6 +32,7 @@ class HealthCheckMiddleware:
                 r = redis.Redis(
                     host=settings.REDIS_HOST,
                     port=int(settings.REDIS_PORT),
+                    password=settings.REDIS_PASSWORD or None,
                     socket_connect_timeout=3,
                 )
                 r.ping()
