@@ -233,6 +233,11 @@ services:
       - "traefik.http.routers.hcw-practitioner.entrypoints=https"
       - "traefik.http.routers.hcw-practitioner.tls.certresolver=letsencrypt"
       - "traefik.http.services.hcw-practitioner.loadbalancer.server.port=8080"
+      - "traefik.enable=true"
+      - "traefik.http.routers.hcw-consult.rule=Host(`consult.waruwenjo.com`)"
+      - "traefik.http.routers.hcw-consult.entrypoints=https"
+      - "traefik.http.routers.hcw-consult.tls.certresolver=letsencrypt"
+      - "traefik.http.services.hcw-consult.loadbalancer.server.port=8080"
     depends_on:
       - api
     ports:
